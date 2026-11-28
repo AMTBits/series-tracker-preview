@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Series Tracker: tu biblioteca personal de series." />
+    <meta name="theme-color" content="#151b23" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./icon-192.png" />
+    <link rel="apple-touch-icon" href="./icon-192.png" />
+    <title>Series Tracker</title>
+    <meta name="robots" content="noindex">
+    <script type="module" crossorigin src="./assets/index-noj1UOxK.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-C7wSpvpo.css">
+  </head>
+  <body>
+    <div class="app-window">
+      <header class="app-bar">
+        <a class="brand" href="#">
+          <span class="brand-mark" aria-hidden="true">ST</span>
+          Series Tracker
+        </a>
+        <a class="btn primary" id="add-series" href="#nueva" hidden>Añadir serie</a>
+      </header>
+      <main id="app">
+        <p class="status" id="announcement" role="status">Abriendo la biblioteca…</p>
+        <section id="library" aria-labelledby="library-heading" hidden>
+          <div class="library-layout">
+            <aside class="sidebar" aria-label="Vistas de biblioteca">
+              <p class="sidebar-label">Estado personal</p>
+              <div id="quick-filters"></div>
+            </aside>
+            <div class="app-main">
+              <h1 id="library-heading" tabindex="-1">Biblioteca</h1>
+              <div class="backup-actions" aria-label="Copias de seguridad">
+                <button class="btn" id="export-backup" type="button">Exportar JSON</button>
+                <button class="btn" id="import-backup" type="button">Restaurar desde JSON</button>
+                <input id="backup-file" type="file" accept=".json,application/json" hidden />
+              </div>
+              <div class="toolbar">
+                <input class="control" id="search" type="search" placeholder="Buscar por título o notas…" aria-label="Buscar series" />
+                <select class="control" id="status-filter" aria-label="Filtrar por estado personal"></select>
+              </div>
+              <p class="empty-state" id="empty-library" hidden></p>
+              <ul class="series-list" id="series-list"></ul>
+            </div>
+          </div>
+        </section>
+        <section class="app-main" id="detail" aria-labelledby="detail-heading" hidden>
+          <a class="back-link" href="#">← Biblioteca</a>
+          <div class="heading-row">
+            <div>
+              <h1 id="detail-heading" tabindex="-1"></h1>
+              <div class="status-pair" id="detail-statuses"></div>
+            </div>
+            <a class="btn primary" id="edit-series">Editar ficha</a>
+          </div>
+          <div class="detail-grid">
+            <section class="section-card">
+              <h2>Seguimiento</h2>
+              <dl class="fact-grid">
+                <dt>Estado personal</dt><dd id="detail-personal"></dd>
+                <dt>Estado de producción</dt><dd id="detail-production"></dd>
+                <dt>Progreso</dt><dd id="detail-progress"></dd>
+              </dl>
+            </section>
+            <section class="section-card" id="detail-notes-section" hidden>
+              <h2>Notas</h2>
+              <p class="notes" id="detail-notes"></p>
+            </section>
+          </div>
+        </section>
+        <section class="app-main" id="editor" aria-labelledby="editor-heading" hidden>
+          <a class="back-link" id="editor-back">← Biblioteca</a>
+          <h1 id="editor-heading" tabindex="-1"></h1>
+          <form id="series-form">
+            <fieldset class="editor-fields" id="editor-fields">
+              <div class="section-card">
+                <label class="field">Título (obligatorio)
+                  <input class="control" name="title" type="text" required />
+                </label>
+              </div>
+              <div class="section-card">
+                <h2>Seguimiento</h2>
+                <div class="form-grid">
+                  <label class="field">Estado personal
+                    <select class="control" name="personalStatus"></select>
+                  </label>
+                  <label class="field">Estado de producción
+                    <select class="control" name="productionStatus"></select>
+                  </label>
+                  <label class="field">Última temporada vista
+                    <input class="control" name="season" type="number" min="0" step="1" />
+                    <small>Usa 0 para especiales.</small>
+                  </label>
+                  <label class="field">Último episodio visto
+                    <input class="control" name="episode" type="number" min="1" step="1" />
+                  </label>
+                </div>
+              </div>
+              <div class="section-card">
+                <label class="field">Notas
+                  <textarea class="control" name="notes" rows="4"></textarea>
+                </label>
+              </div>
+            </fieldset>
+            <p class="form-error" id="form-error" role="alert" hidden></p>
+            <div class="form-actions">
+              <a class="btn" id="cancel-edit">Cancelar</a>
+              <button class="btn primary" id="save-series" type="submit">Guardar serie</button>
+            </div>
+          </form>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>
