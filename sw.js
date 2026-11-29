@@ -1,5 +1,5 @@
-const version = "422e873d28b88e88";
-const files = ["assets/index-C7wSpvpo.css","assets/index-noj1UOxK.js","index.html","manifest.webmanifest","icon-192.png","icon-512.png"];
+const version = "ca2c694f70e80dde";
+const files = ["assets/index-BJ6kQTDV.css","assets/index-Env8TdY2.js","index.html","manifest.webmanifest","icon-192.png","icon-512.png"];
 const scope = self.registration.scope;
 const cachePrefix = `series-tracker:${scope}:`;
 const cacheName = `${cachePrefix}${version}`;

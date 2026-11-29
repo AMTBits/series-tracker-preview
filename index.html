@@ -10,8 +10,8 @@
     <link rel="apple-touch-icon" href="./icon-192.png" />
     <title>Series Tracker</title>
     <meta name="robots" content="noindex">
-    <script type="module" crossorigin src="./assets/index-noj1UOxK.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-C7wSpvpo.css">
+    <script type="module" crossorigin src="./assets/index-Env8TdY2.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-BJ6kQTDV.css">
   </head>
   <body>
     <div class="app-window">
@@ -74,6 +74,11 @@
           <a class="back-link" id="editor-back">← Biblioteca</a>
           <h1 id="editor-heading" tabindex="-1"></h1>
           <form id="series-form">
+            <div class="form-actions form-actions-top" id="editor-top-actions" hidden>
+              <a class="btn" data-cancel-edit>Cancelar</a>
+              <button class="btn primary" data-save-series type="submit">Guardar cambios</button>
+            </div>
+            <p class="form-error" id="form-error" role="alert" tabindex="-1" hidden></p>
             <fieldset class="editor-fields" id="editor-fields">
               <div class="section-card">
                 <label class="field">Título (obligatorio)
@@ -104,10 +109,9 @@
                 </label>
               </div>
             </fieldset>
-            <p class="form-error" id="form-error" role="alert" hidden></p>
             <div class="form-actions">
-              <a class="btn" id="cancel-edit">Cancelar</a>
-              <button class="btn primary" id="save-series" type="submit">Guardar serie</button>
+              <a class="btn" data-cancel-edit>Cancelar</a>
+              <button class="btn primary" data-save-series type="submit">Guardar serie</button>
             </div>
           </form>
         </section>
