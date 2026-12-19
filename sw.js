@@ -1,5 +1,5 @@
-const version = "ca2c694f70e80dde";
-const files = ["assets/index-BJ6kQTDV.css","assets/index-Env8TdY2.js","index.html","manifest.webmanifest","icon-192.png","icon-512.png"];
+const version = "ebce209d6afdb314";
+const files = ["assets/index-D0v2J6FS.js","assets/styles-BTMFap55.css","index.html","informacion.html","LICENSE","manifest.webmanifest","serifolio.svg","serifolio-sf.svg","icon-192.png","icon-512.png","icon-maskable-512.png","fonts/InterVariable.woff2","fonts/OFL.txt"];
 const scope = self.registration.scope;
 const cachePrefix = `series-tracker:${scope}:`;
 const cacheName = `${cachePrefix}${version}`;
@@ -28,9 +28,10 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
+  url.hash = '';
   const isAppPage = request.mode === 'navigate' &&
     (url.origin + url.pathname === scope || url.origin + url.pathname === indexUrl);
-  const key = isAppPage ? indexUrl : request.url;
+  const key = isAppPage ? indexUrl : url.href;
   if (!resources.has(key)) return;
 
   event.respondWith((async () => {
