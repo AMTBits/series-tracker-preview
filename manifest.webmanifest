@@ -1,7 +1,7 @@
 {
   "name": "Serifolio",
   "short_name": "Serifolio",
-  "description": "Tu biblioteca personal de series y episodios vistos, disponible sin conexión.",
+  "description": "Tu biblioteca personal de series, servicios y episodios vistos.",
   "lang": "es",
   "start_url": "./",
   "scope": "./",
