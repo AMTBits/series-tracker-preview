@@ -1,13 +1,13 @@
 {
-  "name": "Serifolio",
-  "short_name": "Serifolio",
+  "name": "SeriBookmark",
+  "short_name": "SeriBookmark",
   "description": "Tu biblioteca personal de series, servicios y episodios vistos.",
   "lang": "es",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#151413",
-  "theme_color": "#262321",
+  "background_color": "#1c1c1c",
+  "theme_color": "#282828",
   "icons": [
     {
       "src": "icon-192.png",

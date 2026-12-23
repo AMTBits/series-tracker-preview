@@ -3,22 +3,36 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Organiza tus series, servicios y episodios vistos en tu biblioteca personal con Serifolio." data-i18n-content="description" />
-    <meta name="theme-color" content="#262321" />
+    <meta name="description" content="Organiza tus series, servicios y episodios vistos en tu biblioteca personal con SeriBookmark." data-i18n-content="description" />
+    <meta name="theme-color" content="#282828" />
+    <script>// Vite inserta este bloque antes del CSS en ambas páginas para evitar un destello al abrirlas.
+(() => {
+  let theme;
+  try { theme = localStorage.getItem('serifolio.theme'); } catch { /* Usar el sistema. */ }
+  if (theme !== 'light' && theme !== 'dark') {
+    theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+  document.documentElement.dataset.theme = theme;
+})();
+</script>
     <link rel="manifest" href="./manifest.webmanifest" />
-    <link rel="icon" type="image/svg+xml" href="./serifolio-sf.svg" />
+    <link rel="icon" type="image/svg+xml" href="./seribookmark.svg?v=play" />
     <link rel="apple-touch-icon" href="./icon-192.png" />
-    <title>Serifolio</title>
+    <title>SeriBookmark</title>
     <meta name="robots" content="noindex">
-    <script type="module" crossorigin src="./assets/index-CF1ctNg8.js"></script>
-    <link rel="modulepreload" crossorigin href="./assets/selector-CSfLLeYM.js">
-    <link rel="stylesheet" crossorigin href="./assets/selector-KiP8eWun.css">
+    <script type="module" crossorigin src="./assets/index-CUvAhJS8.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/selector-BYtFznwx.js">
+    <link rel="stylesheet" crossorigin href="./assets/selector-Wpc_IiUC.css">
   </head>
   <body>
     <div class="app-window">
       <header class="app-bar">
         <a class="brand" href="#">
-          <img src="./serifolio.svg" alt="Serifolio" width="170" height="40" />
+          <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="14" fill="#3667B6"/>
+  <path fill="white" fill-rule="evenodd" d="M16 16Q16 10 22 10H42Q48 10 48 16V52Q48 55 45.4 53.45L32 44.6L18.6 53.45Q16 55 16 52Z M26 20.6Q26 18.3 28.1 19.5L41.1 26.65Q43.4 28 41.1 29.35L28.1 36.5Q26 37.7 26 35.4Z"/>
+</svg>
+SeriBookmark
         </a>
         <a class="btn primary" id="add-series" href="#nueva" hidden data-i18n="add">Añadir serie</a>
       </header>
@@ -26,7 +40,7 @@
         <div class="startup" id="startup">
           <h1 data-i18n="loading">Abrir la biblioteca</h1>
           <p data-i18n="slow">Si la biblioteca tarda en aparecer, comprueba la conexión y vuelve a cargar la página.</p>
-          <noscript><p>Serifolio necesita JavaScript para abrir y guardar tus series. Actívalo para este sitio y recarga la página.</p><p lang="en">Serifolio needs JavaScript to open and save your series. Enable it for this site and reload the page.</p></noscript>
+          <noscript><p>SeriBookmark necesita JavaScript para abrir y guardar tus series. Actívalo para este sitio y recarga la página.</p><p lang="en">SeriBookmark needs JavaScript to open and save your series. Enable it for this site and reload the page.</p></noscript>
           <p data-i18n="helpBelow">Puedes consultar la ayuda y la información sobre tus datos al pie de esta página.</p>
         </div>
         <p class="status" id="announcement" role="status" hidden></p>
@@ -35,6 +49,11 @@
             <aside class="sidebar" aria-label="Vistas de biblioteca" data-i18n-aria-label="libraryViews">
               <p class="sidebar-label" data-i18n="personal">Estado personal</p>
               <div id="quick-filters"></div>
+              <p class="sidebar-label" data-i18n="formatLabel">Formato</p>
+              <label class="format-check">
+                <input type="checkbox" id="miniseries-quick" />
+                <span data-i18n="onlyMiniseries">Solo miniseries</span>
+              </label>
               <p class="sidebar-label" data-i18n="production">Producción</p>
               <div id="desktop-filters"></div>
               <p class="sidebar-label" data-i18n="where">Dónde la puedo ver</p>
@@ -79,6 +98,7 @@
           <div class="heading-row">
             <div>
               <h1 id="detail-heading" tabindex="-1"></h1>
+              <p id="detail-format" data-i18n="miniseries" hidden>Miniserie</p>
               <div class="status-pair" id="detail-statuses"></div>
             </div>
             <a class="btn primary" id="edit-series" data-i18n="edit">Editar ficha</a>
@@ -131,6 +151,10 @@
                 <label class="field" data-i18n="title">Título (obligatorio)
                   <input class="control" name="title" type="text" required />
                 </label>
+                <label class="format-check">
+                  <input type="checkbox" name="isMiniseries" />
+                  <span data-i18n="miniseries">Miniserie</span>
+                </label>
                 <p class="form-error duplicate-error" id="duplicate-error" role="alert" hidden></p>
               </div>
               <div class="section-card">
@@ -147,8 +171,7 @@
                   <legend data-i18n="lastSeen">Hasta dónde has visto (opcional)</legend>
                   <div class="form-grid">
                     <label class="field" data-i18n="season">Temporada
-                      <input class="control" name="season" type="number" min="0" step="1" aria-describedby="season-hint" />
-                      <small id="season-hint" data-i18n="specialsHint">Usa 0 para especiales.</small>
+                      <input class="control" name="season" type="number" min="0" step="1" />
                     </label>
                     <label class="field" data-i18n="episode">Episodio
                       <input class="control" name="episode" type="number" min="1" step="1" />
@@ -195,9 +218,9 @@
           </form>
         </section>
       </main>
-      <footer class="info-links" aria-label="Información de Serifolio" data-i18n-aria-label="info">
+      <footer class="info-links" aria-label="Información de SeriBookmark" data-i18n-aria-label="info">
         <a href="./informacion.html#ayuda" aria-haspopup="dialog" data-i18n="help">Ayuda</a>
-        <a href="./informacion.html#acerca" aria-haspopup="dialog" data-i18n="about">Acerca de Serifolio</a>
+        <a href="./informacion.html#acerca" aria-haspopup="dialog" data-i18n="about">Acerca de SeriBookmark</a>
         <a href="./informacion.html#privacidad" aria-haspopup="dialog" data-i18n="privacy">Privacidad y datos</a>
       </footer>
     </div>
@@ -222,8 +245,8 @@
     </dialog>
     <template id="info-source">
       <div lang="es"><div class="help-topic"><h3>Primeros pasos</h3><details name="help-es-0" data-question="1.1">
-        <summary><span class="help-number">1.1</span><span>¿Qué puedo hacer con Serifolio?</span></summary>
-        <div class="help-answer"><p>Con Serifolio puedes crear tu propia biblioteca de series sin necesidad de abrir una cuenta. Guarda las que quieres ver, las que estás viendo y las que ya has terminado.</p>
+        <summary><span class="help-number">1.1</span><span>¿Qué puedo hacer con SeriBookmark?</span></summary>
+        <div class="help-answer"><p>Con SeriBookmark puedes crear tu propia biblioteca de series sin necesidad de abrir una cuenta. Guarda las que quieres ver, las que estás viendo y las que ya has terminado.</p>
 <p>Cada serie tiene su propia ficha.</p>
 <ul>
 <li>Anota la última temporada o el último episodio que has visto para saber por dónde retomar la serie.</li>
@@ -231,21 +254,21 @@
 <li>Apunta cuándo se estrena la serie o su próxima temporada.</li>
 <li>Escribe notas y guarda un enlace al artículo de Wikipedia.</li>
 </ul>
-<p>Tú decides qué información registrar y cuándo actualizarla. Serifolio no reproduce episodios ni actualiza automáticamente los estrenos o la disponibilidad en las plataformas.</p>
+<p>Tú decides qué información registrar y cuándo actualizarla. SeriBookmark no reproduce episodios ni actualiza automáticamente los estrenos o la disponibilidad en las plataformas.</p>
 </div>
       </details><details name="help-es-0" data-question="1.2">
         <summary><span class="help-number">1.2</span><span>¿Cómo añado mi primera serie?</span></summary>
         <div class="help-answer"><ol>
 <li>En la biblioteca, pulsa <strong>Añadir serie</strong>.</li>
 <li>Escribe el nombre de la serie en <strong>Título</strong>. Es el único campo obligatorio.</li>
-<li>Si ya has empezado a verla, puedes anotar la temporada y el episodio en <strong>Hasta dónde has visto (opcional)</strong>.</li>
+<li>Si es una miniserie, marca <strong>Miniserie</strong> debajo del título. En <strong>Hasta dónde has visto (opcional)</strong> puedes anotar el último episodio visto. Para las demás series también puedes indicar la temporada.</li>
 <li>Pulsa <strong>Guardar serie</strong>.</li>
 </ol>
 <p>Puedes completar la ficha más adelante. Abre la serie desde la biblioteca, pulsa <strong>Editar ficha</strong> y, cuando termines, pulsa <strong>Guardar cambios</strong>.</p>
 </div>
       </details><details name="help-es-0" data-question="1.3">
         <summary><span class="help-number">1.3</span><span>¿Puedo añadir dos series con el mismo título?</span></summary>
-        <div class="help-answer"><p>Cada ficha necesita un título distinto. Si el título que escribes ya está en tu biblioteca, Serifolio te avisa al guardar. Pulsa <strong>Ver la ficha existente</strong> para comprobar si se trata de la misma serie.</p>
+        <div class="help-answer"><p>Cada ficha necesita un título distinto. Si el título que escribes ya está en tu biblioteca, SeriBookmark te avisa al guardar. Pulsa <strong>Ver la ficha existente</strong> para comprobar si se trata de la misma serie.</p>
 <p>Si son dos versiones distintas, añade el país o el año de estreno al título para diferenciarlas. Por ejemplo, puedes guardar <em>The Office (Reino Unido)</em> y <em>The Office (Estados Unidos)</em>.</p>
 <p>Cambiar solo las mayúsculas o añadir espacios de más no distingue un título de otro.</p>
 </div>
@@ -266,7 +289,7 @@
 </div>
       </details><details name="help-es-1" data-question="2.3">
         <summary><span class="help-number">2.3</span><span>¿Cómo funcionan los filtros?</span></summary>
-        <div class="help-answer"><p>Puedes filtrar las series por tu estado personal, el estado de producción y las plataformas donde puedes verlas.</p>
+        <div class="help-answer"><p>Puedes filtrar las series por tu estado personal, el estado de producción y las plataformas donde puedes verlas. Marca <strong>Solo miniseries</strong> en <strong>Filtros</strong> o en el panel izquierdo del ordenador para limitar los resultados a las fichas que hayas marcado como miniserie.</p>
 <ul>
 <li><strong>En el móvil</strong>, pulsa <strong>Filtros</strong> debajo del buscador.</li>
 <li><strong>En el ordenador</strong>, elige un estado personal en el panel izquierdo para filtrar al instante. La cifra junto a cada estado indica cuántas series de toda tu biblioteca tienen ese estado. Para combinar varias opciones, pulsa el botón de <strong>Producción</strong> o el de <strong>Dónde la puedo ver</strong>.</li>
@@ -366,6 +389,8 @@
         <div class="help-answer"><p>Abre la ficha y pulsa <strong>Editar ficha</strong>. En <strong>Hasta dónde has visto (opcional)</strong>, anota la temporada y el último episodio que has visto. Pulsa <strong>Guardar cambios</strong>.</p>
 <p>Si acabas de ver el episodio 8 de la segunda temporada, escribe <strong>2</strong> en <strong>Temporada</strong> y <strong>8</strong> en <strong>Episodio</strong>. En la biblioteca verás <strong>S02E08</strong>. La <strong>S</strong> indica la temporada y la <strong>E</strong>, el episodio.</p>
 <p>Puedes rellenar solo uno de los dos campos o dejar ambos vacíos. Para los especiales, usa la temporada <strong>0</strong>. Por ejemplo, <strong>S00E03</strong> corresponde al tercer especial.</p>
+<p>Si marcas <strong>Miniserie</strong>, se vacían y ocultan las temporadas del progreso y de los servicios. Se conservan el episodio y las plataformas. En la biblioteca verás <strong>Miniserie · Episodio 3</strong> o solo <strong>Miniserie</strong> si no has anotado un episodio. Para los especiales de una miniserie, usa <strong>Notas</strong>.</p>
+<p>Si desmarcas la casilla, las temporadas vuelven a aparecer vacías. Si te has equivocado al editar una ficha, pulsa <strong>Cancelar</strong> antes de guardar para conservar los datos originales.</p>
 </div>
       </details><details name="help-es-2" data-question="3.5">
         <summary><span class="help-number">3.5</span><span>¿Qué hago cuando se estrena una nueva temporada?</span></summary>
@@ -393,7 +418,7 @@
 <li>Abre la ficha de la serie y pulsa <strong>Editar ficha</strong>.</li>
 <li>En <strong>Servicios</strong>, pulsa <strong>Añadir servicio</strong>.</li>
 <li>En <strong>Plataforma</strong>, elige el servicio que utilizas. Si no aparece en la lista, selecciona <strong>Otro servicio</strong> y escribe su nombre.</li>
-<li>Elige <strong>La puedo ver</strong> en el campo <strong>En esta plataforma</strong>. Si sabes qué temporadas están disponibles, indícalas en <strong>Temporadas</strong>.</li>
+<li>Elige <strong>La puedo ver</strong> en el campo <strong>En esta plataforma</strong>. Si sabes qué temporadas están disponibles, indícalas en <strong>Temporadas</strong>. En las miniseries este campo se oculta.</li>
 <li>Si puedes verla en más plataformas, pulsa <strong>Añadir servicio</strong> por cada una. Cuando termines, pulsa <strong>Guardar cambios</strong>.</li>
 </ol>
 <p>Para actualizar un servicio, modifica sus datos en la ficha. Si quieres eliminarlo, pulsa <strong>Quitar servicio</strong> y guarda los cambios.</p>
@@ -445,9 +470,9 @@
 <li>Pulsa <strong>Buscar en Wikipedia</strong> y elige el artículo que corresponda a tu serie, aunque solo aparezca un resultado.</li>
 <li>Pulsa <strong>Guardar cambios</strong>. Desde la ficha podrás consultar el artículo con <strong>Abrir el artículo de Wikipedia</strong>.</li>
 </ol>
-<p>Serifolio busca en el idioma de la aplicación. Si utilizas Serifolio en español y no encuentras el artículo, pulsa <strong>Probar en inglés</strong>.</p>
+<p>SeriBookmark busca en el idioma de la aplicación. Si utilizas SeriBookmark en español y no encuentras el artículo, pulsa <strong>Probar en inglés</strong>.</p>
 <p>Si ya tienes el enlace a un artículo de Wikipedia, pégalo en <strong>Enlace al artículo (opcional)</strong> y guarda los cambios. El artículo puede estar en cualquier idioma. Para cambiarlo o quitarlo, sustituye el enlace o borra el contenido del campo y vuelve a guardar.</p>
-<p>Cambiar el idioma de Serifolio conserva el artículo que elegiste. Necesitas conexión a Internet para buscar y abrir artículos.</p>
+<p>Cambiar el idioma de SeriBookmark conserva el artículo que elegiste. Necesitas conexión a Internet para buscar y abrir artículos.</p>
 </div>
       </details><details name="help-es-3" data-question="4.5">
         <summary><span class="help-number">4.5</span><span>¿Para qué sirven las notas?</span></summary>
@@ -456,18 +481,18 @@
 </div>
       </details></div><div class="help-topic"><h3>Copias de seguridad y datos</h3><details name="help-es-4" data-question="5.1">
         <summary><span class="help-number">5.1</span><span>¿Dónde se guardan mis series?</span></summary>
-        <div class="help-answer"><p>Tu biblioteca se guarda en el navegador que utilizas para abrir Serifolio. Cada dispositivo, navegador y perfil tiene su propia biblioteca. Por ejemplo, si añades una serie en Firefox y luego abres Serifolio en Chrome en el mismo ordenador, tendrás dos bibliotecas independientes.</p>
-<p>Serifolio funciona sin cuenta y no sincroniza tus series en la nube. Si borras los datos del sitio, puedes perder tus fichas. Si utilizas la navegación privada, el navegador puede eliminarlas al cerrar la sesión.</p>
+        <div class="help-answer"><p>Tu biblioteca se guarda en el navegador que utilizas para abrir SeriBookmark. Cada dispositivo, navegador y perfil tiene su propia biblioteca. Por ejemplo, si añades una serie en Firefox y luego abres SeriBookmark en Chrome en el mismo ordenador, tendrás dos bibliotecas independientes.</p>
+<p>SeriBookmark funciona sin cuenta y no sincroniza tus series en la nube. Si borras los datos del sitio, puedes perder tus fichas. Si utilizas la navegación privada, el navegador puede eliminarlas al cerrar la sesión.</p>
 <p>Para más información, consulta <strong>Privacidad y datos</strong>.</p>
 </div>
       </details><details name="help-es-4" data-question="5.2">
         <summary><span class="help-number">5.2</span><span>¿Cómo hago una copia de seguridad?</span></summary>
         <div class="help-answer"><ol>
 <li>En la biblioteca, abre <strong>Copias JSON</strong> y pulsa <strong>Exportar JSON</strong>.</li>
-<li>Busca el archivo en las descargas del navegador o en la carpeta que hayas elegido. Su nombre empieza por <code>serifolio-</code> e incluye la fecha y la hora de la copia.</li>
+<li>Busca el archivo en las descargas del navegador o en la carpeta que hayas elegido. Su nombre empieza por <code>seribookmark-</code> e incluye la fecha y la hora de la copia.</li>
 <li>Guarda una copia en un lugar al que puedas acceder aunque pierdas el dispositivo.</li>
 </ol>
-<p>JSON es el formato que utiliza Serifolio para guardar y recuperar tu biblioteca. El archivo <code>.json</code> contiene <strong>todas las fichas guardadas</strong>, incluso si tienes una búsqueda o filtros activos. Incluye tus notas, tu progreso y los demás datos de cada serie. La preferencia de idioma se queda en el navegador.</p>
+<p>JSON es el formato que utiliza SeriBookmark para guardar y recuperar tu biblioteca. El archivo <code>.json</code> contiene <strong>todas las fichas guardadas</strong>, incluso si tienes una búsqueda o filtros activos. Incluye tus notas, tu progreso y los demás datos de cada serie. Las preferencias de tema e idioma se quedan en el navegador.</p>
 <p>Haz una copia periódicamente y antes de cambiar de dispositivo, borrar los datos del sitio o restaurar otra copia.</p>
 </div>
       </details><details name="help-es-4" data-question="5.3">
@@ -492,20 +517,21 @@
 <td>Sustituye toda tu biblioteca por el contenido de la copia.</td>
 </tr>
 </tbody></table>
-<p>Al elegir el archivo, Serifolio lo comprueba y te indica cuántas series contiene. Si la cifra no es la que esperabas, pulsa <strong>Cancelar</strong>.</p>
+<p>Al elegir el archivo, SeriBookmark lo comprueba y te indica cuántas series contiene. Si la cifra no es la que esperabas, pulsa <strong>Cancelar</strong>.</p>
 <p class="help-warning"><strong>Importante.</strong> Antes de pulsar <strong>Restaurar biblioteca</strong>, exporta tu biblioteca actual si quieres conservarla. Perderás las series y los cambios que no figuren en la copia. Si restauras una copia con cero series, tu biblioteca quedará vacía.</p>
 </div>
       </details><details name="help-es-4" data-question="5.4">
         <summary><span class="help-number">5.4</span><span>¿Cómo funciona «Completar campos vacíos»?</span></summary>
-        <div class="help-answer"><p>Al importar, Serifolio compara los títulos sin tener en cuenta las mayúsculas ni los espacios de más. Si encuentra una coincidencia, conserva tu ficha tal como está, salvo que marques <strong>Completar campos vacíos</strong>. La casilla aparece desmarcada al principio.</p>
-<p>Si la marcas, Serifolio conserva los datos que ya has rellenado y aplica estas reglas.</p>
+        <div class="help-answer"><p>Al importar, SeriBookmark compara los títulos sin tener en cuenta las mayúsculas ni los espacios de más. Si encuentra una coincidencia, conserva tu ficha tal como está, salvo que marques <strong>Completar campos vacíos</strong>. La casilla aparece desmarcada al principio.</p>
+<p>Si la marcas, SeriBookmark conserva los datos que ya has rellenado y aplica estas reglas.</p>
 <ul>
 <li><strong>Estados, notas y Wikipedia.</strong> Completa cada campo que esté vacío si la copia contiene ese dato.</li>
-<li><strong>Progreso.</strong> Solo incorpora el progreso de la copia si tanto la temporada como el episodio están vacíos.</li>
+<li><strong>Formato.</strong> Conserva la casilla <strong>Miniserie</strong> de tu ficha. Si está marcada, los servicios añadidos se guardan sin temporadas.</li>
+<li><strong>Progreso.</strong> Solo incorpora el progreso de la copia si tanto la temporada como el episodio están vacíos. Si tu ficha es una miniserie y la copia indica una temporada, se omite ese progreso.</li>
 <li><strong>Servicios.</strong> Trata <strong>La puedo ver</strong> y <strong>La vi</strong> por separado. Solo añade los servicios de una categoría si aún no tienes ninguno en ella.</li>
 <li><strong>Estreno.</strong> Completa la fecha o el texto del estreno si el campo está vacío y corresponde al estado de producción de la ficha.</li>
 </ul>
-<p>Por ejemplo, si en tu ficha de <em>Paradise</em> has anotado la temporada 2 y la copia contiene <strong>S01E08</strong> y un enlace de Wikipedia, Serifolio conserva la temporada 2 y deja el episodio vacío. Si te faltaba el enlace, lo añade.</p>
+<p>Por ejemplo, si en tu ficha de <em>Paradise</em> has anotado la temporada 2 y la copia contiene <strong>S01E08</strong> y un enlace de Wikipedia, SeriBookmark conserva la temporada 2 y deja el episodio vacío. Si te faltaba el enlace, lo añade.</p>
 <p>Al terminar, verás cuántas series se añadieron, cuántas fichas se completaron y cuántas coincidencias quedaron sin cambios.</p>
 </div>
       </details><details name="help-es-4" data-question="5.5">
@@ -514,7 +540,7 @@
 <ol>
 <li>En el ordenador, abre <strong>Copias JSON</strong> y pulsa <strong>Exportar JSON</strong>.</li>
 <li>Transfiere el archivo <code>.json</code> al móvil.</li>
-<li>Abre Serifolio en el navegador que quieras utilizar en el móvil y pulsa <strong>Copias JSON</strong>.</li>
+<li>Abre SeriBookmark en el navegador que quieras utilizar en el móvil y pulsa <strong>Copias JSON</strong>.</li>
 <li>Elige <strong>Importar series</strong> si quieres conservar las fichas del móvil o <strong>Restaurar desde JSON</strong> si quieres sustituirlas por las del ordenador.</li>
 <li>Selecciona el archivo, comprueba el número de series y confirma la operación.</li>
 </ol>
@@ -524,25 +550,27 @@
         <summary><span class="help-number">5.6</span><span>¿Qué hago si mis series no aparecen?</span></summary>
         <div class="help-answer"><ol>
 <li>Si ves <strong>Ver toda la biblioteca</strong>, pulsa esa opción para borrar la búsqueda y quitar los filtros.</li>
-<li>Comprueba que la dirección web de Serifolio es la habitual y que utilizas el mismo dispositivo, navegador y perfil con los que guardaste tus series.</li>
+<li>Comprueba que la dirección web de SeriBookmark es la habitual y que utilizas el mismo dispositivo, navegador y perfil con los que guardaste tus series.</li>
 <li>Si has cambiado de navegador o dispositivo, vuelve al anterior. Si allí aparecen tus series, exporta una copia para trasladarlas.</li>
 <li>Si borraste los datos del sitio o cerraste una sesión privada, busca una copia <code>.json</code>. Si todavía tienes algunas fichas y quieres conservarlas, elige <strong>Importar series</strong>.</li>
 </ol>
-<p>Si el navegador ha eliminado los datos y no conservas ninguna copia, Serifolio no puede recuperar las fichas.</p>
+<p>Si el navegador ha eliminado los datos y no conservas ninguna copia, SeriBookmark no puede recuperar las fichas.</p>
 </div>
       </details></div><div class="help-topic"><h3>Instalación y configuración</h3><details name="help-es-5" data-question="6.1">
-        <summary><span class="help-number">6.1</span><span>¿Cómo cambio el idioma de Serifolio?</span></summary>
-        <div class="help-answer"><p>Pulsa el icono del globo en la cabecera, junto a <strong>ES</strong> o <strong>EN</strong>, y elige una de estas opciones.</p>
+        <summary><span class="help-number">6.1</span><span>¿Cómo cambio el tema o el idioma de SeriBookmark?</span></summary>
+        <div class="help-answer"><p>Pulsa el engranaje de <strong>Preferencias</strong> en la cabecera principal. Si tienes abierta una ventana de Ayuda, Acerca de SeriBookmark o Privacidad y datos, ciérrala primero.</p>
+<p>En <strong>Tema</strong>, la opción inicial es <strong>Automático</strong>. SeriBookmark sigue el tema del sistema y cambia cuando lo hace este. Si prefieres mantener siempre el mismo tema, elige <strong>Claro</strong> u <strong>Oscuro</strong>.</p>
+<p>En <strong>Idioma</strong> puedes elegir cómo se muestran los textos de la aplicación.</p>
 <ul>
-<li><strong>Automático</strong> es la opción inicial. Serifolio recorre la lista de idiomas preferidos de tu navegador y utiliza el primero que admite. Si no encuentra ni español ni inglés, utiliza el inglés.</li>
-<li><strong>Español</strong> o <strong>English</strong> te permiten elegir el idioma de Serifolio aunque tu navegador esté en otro idioma.</li>
+<li><strong>Automático</strong> es la opción inicial. SeriBookmark recorre la lista de idiomas preferidos de tu navegador y utiliza el primero que admite. Si no encuentra ni español ni inglés, utiliza el inglés.</li>
+<li><strong>Español</strong> o <strong>English</strong> te permiten elegir el idioma de SeriBookmark aunque tu navegador esté en otro idioma.</li>
 </ul>
-<p>El cambio es inmediato y el navegador recuerda tu elección. Para volver a seguir las preferencias del navegador, elige <strong>Automático</strong>.</p>
+<p>Al elegir una opción, el cambio se aplica al instante y el menú se cierra. El navegador recuerda cada elección por separado. Puedes volver a <strong>Automático</strong> en cualquiera de los dos apartados.</p>
 <p>Tus títulos, notas, fechas de estreno y enlaces de Wikipedia se conservan tal como los guardaste.</p>
 </div>
       </details><details name="help-es-5" data-question="6.2">
-        <summary><span class="help-number">6.2</span><span>¿Cómo instalo Serifolio en Android?</span></summary>
-        <div class="help-answer"><p>Abre la <strong>Biblioteca</strong> de Serifolio en el navegador que utilizas para guardar tus series. Las opciones del menú pueden variar según la versión y el idioma del navegador.</p>
+        <summary><span class="help-number">6.2</span><span>¿Cómo instalo SeriBookmark en Android?</span></summary>
+        <div class="help-answer"><p>Abre la <strong>Biblioteca</strong> de SeriBookmark en el navegador que utilizas para guardar tus series. Las opciones del menú pueden variar según la versión y el idioma del navegador.</p>
 <p class="help-browser"><strong>Firefox</strong></p>
 <p>Pulsa el menú de tres puntos (⋮) junto al botón de pestañas y despliega <strong>Más</strong> (<em>More</em>) si aparece. Elige dónde quieres que se muestre el icono.</p>
 <ul>
@@ -552,26 +580,26 @@
 <p class="help-browser"><strong>Chrome</strong></p>
 <p>Abre el menú de tres puntos (⋮), pulsa <strong>Instalar y crear acceso directo</strong> y elige <strong>Instalar</strong>. Sigue las indicaciones que aparecen en pantalla.</p>
 <p class="help-browser"><strong>Otros navegadores</strong></p>
-<p>Busca en el menú una opción como <strong>Instalar aplicación</strong> o <strong>Añadir a la pantalla de inicio</strong>. También puedes seguir utilizando Serifolio desde el navegador sin instalarlo.</p>
+<p>Busca en el menú una opción como <strong>Instalar aplicación</strong> o <strong>Añadir a la pantalla de inicio</strong>. También puedes seguir utilizando SeriBookmark desde el navegador sin instalarlo.</p>
 </div>
       </details><details name="help-es-5" data-question="6.3">
-        <summary><span class="help-number">6.3</span><span>¿Cómo instalo Serifolio en mi ordenador?</span></summary>
-        <div class="help-answer"><p>Abre la <strong>Biblioteca</strong> de Serifolio en el navegador y el perfil donde guardas tus series. Si ves el icono de instalación en la barra de direcciones, pulsa sobre él y confirma la instalación.</p>
+        <summary><span class="help-number">6.3</span><span>¿Cómo instalo SeriBookmark en mi ordenador?</span></summary>
+        <div class="help-answer"><p>Abre la <strong>Biblioteca</strong> de SeriBookmark en el navegador y el perfil donde guardas tus series. Si ves el icono de instalación en la barra de direcciones, pulsa sobre él y confirma la instalación.</p>
 <p>También puedes hacerlo desde el menú del navegador.</p>
 <ul>
 <li><strong>Google Chrome.</strong> Abre el menú de tres puntos (⋮), entra en <strong>Enviar, guardar y compartir</strong> y elige <strong>Instalar página como aplicación</strong>.</li>
 <li><strong>Microsoft Edge.</strong> Abre el menú de tres puntos (…), entra en <strong>Más herramientas</strong> → <strong>Aplicaciones</strong> y elige la opción para instalar el sitio como aplicación.</li>
 </ul>
-<p>Sigue las indicaciones del navegador. Una vez instalada, podrás abrir Serifolio en su propia ventana. Si prefieres usarla en una pestaña, puedes hacerlo sin instalarla.</p>
+<p>Sigue las indicaciones del navegador. Una vez instalada, podrás abrir SeriBookmark en su propia ventana. Si prefieres usarla en una pestaña, puedes hacerlo sin instalarla.</p>
 </div>
       </details><details name="help-es-5" data-question="6.4">
         <summary><span class="help-number">6.4</span><span>¿Necesito conexión a Internet?</span></summary>
-        <div class="help-answer"><p>Sí. <strong>Necesitas conexión para abrir o volver a cargar Serifolio</strong>, incluso si la has instalado y la abres desde su icono. También necesitas conexión para buscar y consultar artículos de Wikipedia.</p>
-<p>Tus series se guardan en el navegador. Si Serifolio no se abre porque has perdido la conexión, vuelve a intentarlo cuando la recuperes. La pérdida de conexión por sí sola no borra tus fichas.</p>
+        <div class="help-answer"><p>Sí. <strong>Necesitas conexión para abrir o volver a cargar SeriBookmark</strong>, incluso si la has instalado y la abres desde su icono. También necesitas conexión para buscar y consultar artículos de Wikipedia.</p>
+<p>Tus series se guardan en el navegador. Si SeriBookmark no se abre porque has perdido la conexión, vuelve a intentarlo cuando la recuperes. La pérdida de conexión por sí sola no borra tus fichas.</p>
 </div>
       </details></div></div><div lang="en"><div class="help-topic"><h3>Getting started</h3><details name="help-en-0" data-question="1.1">
-        <summary><span class="help-number">1.1</span><span>What can I do with Serifolio?</span></summary>
-        <div class="help-answer"><p>With Serifolio, you can build a personal library of TV series without creating an account. Keep track of what you want to watch, what you’re watching, and what you’ve finished.</p>
+        <summary><span class="help-number">1.1</span><span>What can I do with SeriBookmark?</span></summary>
+        <div class="help-answer"><p>With SeriBookmark, you can build a personal library of TV series without creating an account. Keep track of what you want to watch, what you’re watching, and what you’ve finished.</p>
 <p>Each series has its own page.</p>
 <ul>
 <li>Record the last season or episode you watched so you know where to pick up next time.</li>
@@ -579,23 +607,23 @@
 <li>Note when the series or its next season premieres.</li>
 <li>Write notes and save a link to the Wikipedia article.</li>
 </ul>
-<p>You decide what to record and when to update it. Serifolio doesn’t play episodes or automatically update premiere dates or streaming availability.</p>
+<p>You decide what to record and when to update it. SeriBookmark doesn’t play episodes or automatically update premiere dates or streaming availability.</p>
 </div>
       </details><details name="help-en-0" data-question="1.2">
         <summary><span class="help-number">1.2</span><span>How do I add my first series?</span></summary>
         <div class="help-answer"><ol>
 <li>In your library, select <strong>Add series</strong>.</li>
 <li>Enter the name of the series in <strong>Title (required)</strong>. This is the only field you need to fill in.</li>
-<li>If you’ve already started watching, you can enter the season and episode under <strong>Last watched (optional)</strong>.</li>
+<li>If it’s a miniseries, check <strong>Miniseries</strong> below the title. Under <strong>Last watched (optional)</strong>, you can enter the last episode you watched. For other series, you can also enter the season.</li>
 <li>Select <strong>Save series</strong>.</li>
 </ol>
 <p>You can add more details later. Open the series in your library, select <strong>Edit series</strong>, and choose <strong>Save changes</strong> when you’re done.</p>
 </div>
       </details><details name="help-en-0" data-question="1.3">
         <summary><span class="help-number">1.3</span><span>Can I add two series with the same title?</span></summary>
-        <div class="help-answer"><p>Each series needs a unique title. If you try to save a title that’s already in your library, Serifolio lets you know. Select <strong>View existing series</strong> to check whether it’s the same show.</p>
+        <div class="help-answer"><p>Each series needs a unique title. If you try to save a title that’s already in your library, SeriBookmark lets you know. Select <strong>View existing series</strong> to check whether it’s the same show.</p>
 <p>If they’re different versions, add the country or premiere year to each title to tell them apart. For example, you could save <em>The Office (UK)</em> and <em>The Office (US)</em>.</p>
-<p>Serifolio ignores differences in capitalization and extra spaces when comparing titles.</p>
+<p>SeriBookmark ignores differences in capitalization and extra spaces when comparing titles.</p>
 </div>
       </details></div><div class="help-topic"><h3>My library</h3><details name="help-en-1" data-question="2.1">
         <summary><span class="help-number">2.1</span><span>How do I view, edit, or delete a series?</span></summary>
@@ -604,7 +632,7 @@
 <li>To make changes, select <strong>Edit series</strong>. When you’re done, choose <strong>Save changes</strong> or select <strong>Cancel</strong> to discard your edits.</li>
 <li>To delete a series, select <strong>Delete series</strong> at the bottom of the page. Check the title in the message, then select <strong>Delete</strong> to confirm.</li>
 </ul>
-<p class="help-warning"><strong>Important.</strong> Deleting a series also removes your progress and notes. You can’t undo this in Serifolio.</p>
+<p class="help-warning"><strong>Important.</strong> Deleting a series also removes your progress and notes. You can’t undo this in SeriBookmark.</p>
 </div>
       </details><details name="help-en-1" data-question="2.2">
         <summary><span class="help-number">2.2</span><span>How do I search for a series?</span></summary>
@@ -614,7 +642,7 @@
 </div>
       </details><details name="help-en-1" data-question="2.3">
         <summary><span class="help-number">2.3</span><span>How do filters work?</span></summary>
-        <div class="help-answer"><p>You can filter your series by watch status, production status, and the platforms where you can watch them.</p>
+        <div class="help-answer"><p>You can filter your series by watch status, production status, and the platforms where you can watch them. Select <strong>Miniseries only</strong> in <strong>Filters</strong> or in the left panel on your computer to show only entries you’ve marked as miniseries.</p>
 <ul>
 <li><strong>On your phone</strong>, tap <strong>Filters</strong> below the search box.</li>
 <li><strong>On your computer</strong>, select a watch status in the left panel to filter the list immediately. The number beside each status counts all series with that status in your library. To combine several options, select the button under <strong>Production</strong> or <strong>Where to watch</strong>.</li>
@@ -714,6 +742,8 @@
         <div class="help-answer"><p>Open the series and select <strong>Edit series</strong>. Under <strong>Last watched (optional)</strong>, enter the season and the last episode you watched. Select <strong>Save changes</strong>.</p>
 <p>If you’ve just watched episode 8 of the second season, enter <strong>2</strong> in <strong>Season</strong> and <strong>8</strong> in <strong>Episode</strong>. Your library will show <strong>S02E08</strong>. The <strong>S</strong> stands for season and the <strong>E</strong> stands for episode.</p>
 <p>You can fill in just one field or leave both blank. Use season <strong>0</strong> for specials. For example, <strong>S00E03</strong> is the third special.</p>
+<p>Checking <strong>Miniseries</strong> clears and hides the season fields in your progress and services. Your episode and platforms stay the same. The library shows <strong>Miniseries · Episode 3</strong> or just <strong>Miniseries</strong> if you haven’t entered an episode. Use <strong>Notes</strong> for miniseries specials.</p>
+<p>If you uncheck the box, the season fields reappear blank. If you made a mistake while editing, select <strong>Cancel</strong> before saving to keep the original details.</p>
 </div>
       </details><details name="help-en-2" data-question="3.5">
         <summary><span class="help-number">3.5</span><span>What should I do when a new season premieres?</span></summary>
@@ -733,7 +763,7 @@
 <li>Choose <strong>Renewed</strong> to see the <strong>Next season premiere</strong> field.</li>
 </ul>
 <p>You can enter an exact date (February 12, 2027) or an estimate (Spring 2027). If you leave the field blank, the series page will show <strong>Date to be confirmed</strong>.</p>
-<p class="help-warning"><strong>Important.</strong> When you save a change to the production status, Serifolio keeps only the premiere information that applies to the new status. To keep a record of the previous date, copy it into <strong>Notes</strong> before changing the status.</p>
+<p class="help-warning"><strong>Important.</strong> When you save a change to the production status, SeriBookmark keeps only the premiere information that applies to the new status. To keep a record of the previous date, copy it into <strong>Notes</strong> before changing the status.</p>
 </div>
       </details></div><div class="help-topic"><h3>Services and additional information</h3><details name="help-en-3" data-question="4.1">
         <summary><span class="help-number">4.1</span><span>How do I record where I can watch a series?</span></summary>
@@ -741,7 +771,7 @@
 <li>Open the series and select <strong>Edit series</strong>.</li>
 <li>Under <strong>Services</strong>, select <strong>Add service</strong>.</li>
 <li>Under <strong>Platform</strong>, choose the service you use. If it’s missing from the list, select <strong>Other service</strong> and enter its name.</li>
-<li>Under <strong>On this platform</strong>, choose <strong>I can watch it</strong>. If you know which seasons are available, specify them under <strong>Seasons</strong>.</li>
+<li>Under <strong>On this platform</strong>, choose <strong>I can watch it</strong>. If you know which seasons are available, specify them under <strong>Seasons</strong>. This field is hidden for miniseries.</li>
 <li>Select <strong>Add service</strong> for each additional platform where you can watch the series. When you’re done, select <strong>Save changes</strong>.</li>
 </ol>
 <p>To update a service, edit its details on the series page. To remove it, select <strong>Remove service</strong> and save your changes.</p>
@@ -793,9 +823,9 @@
 <li>Select <strong>Search Wikipedia</strong> and choose the article that matches your series, even if there’s only one result.</li>
 <li>Select <strong>Save changes</strong>. You can now select <strong>Open Wikipedia article</strong> on the series page to read it.</li>
 </ol>
-<p>Serifolio searches Wikipedia in the language you’re using in the app. If you’re using Serifolio in Spanish and can’t find the article, select <strong>Probar en inglés</strong> (<strong>Try in English</strong>). This option only appears in the Spanish interface.</p>
+<p>SeriBookmark searches Wikipedia in the language you’re using in the app. If you’re using SeriBookmark in Spanish and can’t find the article, select <strong>Probar en inglés</strong> (<strong>Try in English</strong>). This option only appears in the Spanish interface.</p>
 <p>If you already have a link to a Wikipedia article, paste it into <strong>Article link (optional)</strong> and save your changes. The article can be in any language. To change or remove the link, replace it or clear the field and save again.</p>
-<p>Your saved link stays the same when you change the language in Serifolio. You need an internet connection to search Wikipedia and open articles.</p>
+<p>Your saved link stays the same when you change the language in SeriBookmark. You need an internet connection to search Wikipedia and open articles.</p>
 </div>
       </details><details name="help-en-3" data-question="4.5">
         <summary><span class="help-number">4.5</span><span>What can I use notes for?</span></summary>
@@ -804,18 +834,18 @@
 </div>
       </details></div><div class="help-topic"><h3>Backups and data</h3><details name="help-en-4" data-question="5.1">
         <summary><span class="help-number">5.1</span><span>Where are my series stored?</span></summary>
-        <div class="help-answer"><p>Your library is stored in the browser you use to open Serifolio. Each device, browser, and profile has its own library. For example, if you add a series in Firefox and then open Serifolio in Chrome on the same computer, you’ll have two separate libraries.</p>
-<p>Serifolio works without an account and doesn’t sync your series to the cloud. Clearing site data can erase your library. If you use private browsing, the browser may discard your data when you end the session.</p>
+        <div class="help-answer"><p>Your library is stored in the browser you use to open SeriBookmark. Each device, browser, and profile has its own library. For example, if you add a series in Firefox and then open SeriBookmark in Chrome on the same computer, you’ll have two separate libraries.</p>
+<p>SeriBookmark works without an account and doesn’t sync your series to the cloud. Clearing site data can erase your library. If you use private browsing, the browser may discard your data when you end the session.</p>
 <p>For more information, see <strong>Privacy and data</strong>.</p>
 </div>
       </details><details name="help-en-4" data-question="5.2">
         <summary><span class="help-number">5.2</span><span>How do I back up my library?</span></summary>
         <div class="help-answer"><ol>
 <li>In your library, open <strong>JSON backups</strong> and select <strong>Export JSON</strong>.</li>
-<li>Look for the file in your browser’s downloads or the folder you chose. Its name starts with <code>serifolio-</code> and includes the date and time of the backup.</li>
+<li>Look for the file in your browser’s downloads or the folder you chose. Its name starts with <code>seribookmark-</code> and includes the date and time of the backup.</li>
 <li>Keep a copy somewhere you can access even if you lose your device.</li>
 </ol>
-<p>JSON is the file format Serifolio uses to save and restore your library. The <code>.json</code> file includes <strong>every series you’ve saved</strong>, even when a search or filter is active. It contains your notes, progress, and other details for each series. Your language preference stays in the browser.</p>
+<p>JSON is the file format SeriBookmark uses to save and restore your library. The <code>.json</code> file includes <strong>every series you’ve saved</strong>, even when a search or filter is active. It contains your notes, progress, and other details for each series. Your theme and language preferences stay in the browser.</p>
 <p>Back up your library regularly and before switching devices, clearing site data, or restoring another backup.</p>
 </div>
       </details><details name="help-en-4" data-question="5.3">
@@ -840,20 +870,21 @@
 <td>Replaces your entire library with the contents of the backup.</td>
 </tr>
 </tbody></table>
-<p>Once you select a file, Serifolio checks it and shows how many series it contains. If the count looks wrong, select <strong>Cancel</strong>.</p>
+<p>Once you select a file, SeriBookmark checks it and shows how many series it contains. If the count looks wrong, select <strong>Cancel</strong>.</p>
 <p class="help-warning"><strong>Important.</strong> Before selecting <strong>Restore library</strong>, export your current library if you want to keep it. You’ll lose any series or changes missing from the backup. Restoring a backup with zero series will empty your library.</p>
 </div>
       </details><details name="help-en-4" data-question="5.4">
         <summary><span class="help-number">5.4</span><span>How does “Fill in empty fields” work?</span></summary>
-        <div class="help-answer"><p>When importing, Serifolio compares titles and ignores differences in capitalization and extra spaces. If it finds a match, it leaves your existing entry unchanged unless you select <strong>Fill in empty fields</strong>. This option is unchecked by default.</p>
-<p>If you select it, Serifolio keeps the information you’ve already entered and applies these rules.</p>
+        <div class="help-answer"><p>When importing, SeriBookmark compares titles and ignores differences in capitalization and extra spaces. If it finds a match, it leaves your existing entry unchanged unless you select <strong>Fill in empty fields</strong>. This option is unchecked by default.</p>
+<p>If you select it, SeriBookmark keeps the information you’ve already entered and applies these rules.</p>
 <ul>
-<li><strong>Statuses, notes, and Wikipedia.</strong> Serifolio fills in each empty field if the backup contains the corresponding information.</li>
-<li><strong>Progress.</strong> It imports progress only if both the season and episode fields are empty.</li>
+<li><strong>Statuses, notes, and Wikipedia.</strong> SeriBookmark fills in each empty field if the backup contains the corresponding information.</li>
+<li><strong>Format.</strong> Your <strong>Miniseries</strong> setting stays the same. If checked, any new services are added without season details.</li>
+<li><strong>Progress.</strong> It imports progress only if both the season and episode fields are empty. If you’ve marked the entry as a miniseries and the backup specifies a season, it skips that progress.</li>
 <li><strong>Services.</strong> It treats <strong>I can watch it</strong> and <strong>I watched it</strong> separately. It adds services in a category only if you have no services in that category yet.</li>
 <li><strong>Premiere.</strong> It fills in a missing premiere date or description if it matches the series’ production status.</li>
 </ul>
-<p>For example, suppose you’ve entered season 2 for <em>Paradise</em> and left the episode blank. The backup has <strong>S01E08</strong> and a Wikipedia link. Serifolio keeps season 2 and leaves the episode blank. If the Wikipedia link was missing, it adds it.</p>
+<p>For example, suppose you’ve entered season 2 for <em>Paradise</em> and left the episode blank. The backup has <strong>S01E08</strong> and a Wikipedia link. SeriBookmark keeps season 2 and leaves the episode blank. If the Wikipedia link was missing, it adds it.</p>
 <p>When the import finishes, you’ll see how many series were added, how many were updated, and how many matches were left unchanged.</p>
 </div>
       </details><details name="help-en-4" data-question="5.5">
@@ -862,7 +893,7 @@
 <ol>
 <li>On your computer, open <strong>JSON backups</strong> and select <strong>Export JSON</strong>.</li>
 <li>Transfer the <code>.json</code> file to your phone.</li>
-<li>Open Serifolio in the browser you want to use on your phone and tap <strong>JSON backups</strong>.</li>
+<li>Open SeriBookmark in the browser you want to use on your phone and tap <strong>JSON backups</strong>.</li>
 <li>Choose <strong>Import series</strong> to keep the entries on your phone or <strong>Restore from JSON</strong> to replace them with the library from your computer.</li>
 <li>Select the file, check the number of series, and confirm.</li>
 </ol>
@@ -872,25 +903,27 @@
         <summary><span class="help-number">5.6</span><span>What should I do if my series are missing?</span></summary>
         <div class="help-answer"><ol>
 <li>If you see <strong>View full library</strong>, select it to clear your search and remove all filters.</li>
-<li>Check that you’re using your usual Serifolio web address and the same device, browser, and profile you used to save your series.</li>
+<li>Check that you’re using your usual SeriBookmark web address and the same device, browser, and profile you used to save your series.</li>
 <li>If you switched browsers or devices, go back to the previous one. If your series are there, export a backup to transfer them.</li>
 <li>If you cleared site data or ended a private browsing session, look for a <code>.json</code> backup. If you still have some series in your library and want to keep them, choose <strong>Import series</strong>.</li>
 </ol>
-<p>If the browser has deleted the data and you don’t have a backup, Serifolio can’t recover the missing series.</p>
+<p>If the browser has deleted the data and you don’t have a backup, SeriBookmark can’t recover the missing series.</p>
 </div>
       </details></div><div class="help-topic"><h3>Installation and settings</h3><details name="help-en-5" data-question="6.1">
-        <summary><span class="help-number">6.1</span><span>How do I change the language in Serifolio?</span></summary>
-        <div class="help-answer"><p>Select the globe icon next to <strong>ES</strong> or <strong>EN</strong> in the header and choose a language setting.</p>
+        <summary><span class="help-number">6.1</span><span>How do I change the theme or language in SeriBookmark?</span></summary>
+        <div class="help-answer"><p>Select the <strong>Preferences</strong> gear icon in the main header. If you have the Help, About SeriBookmark, or Privacy and data dialog open, close it first.</p>
+<p>Under <strong>Theme</strong>, the default is <strong>Automatic</strong>. SeriBookmark follows your system theme and switches when it changes. Choose <strong>Light</strong> or <strong>Dark</strong> to keep the same theme at all times.</p>
+<p>Under <strong>Language</strong>, choose how SeriBookmark displays the interface.</p>
 <ul>
-<li><strong>Automatic</strong> is the default. Serifolio uses the first language it supports in your browser’s list of preferred languages. If neither Spanish nor English is on the list, it uses English.</li>
-<li>Choose <strong>Español</strong> or <strong>English</strong> to use that language in Serifolio, even if your browser is in a different language.</li>
+<li><strong>Automatic</strong> is the default. SeriBookmark uses the first language it supports in your browser’s list of preferred languages. If neither Spanish nor English is on the list, it uses English.</li>
+<li>Choose <strong>Español</strong> or <strong>English</strong> to use that language in SeriBookmark, even if your browser is in a different language.</li>
 </ul>
-<p>The change takes effect immediately, and your browser remembers your choice. Select <strong>Automatic</strong> to follow your browser’s preferences again.</p>
+<p>When you choose an option, the change takes effect immediately and the menu closes. Your browser remembers each choice separately. You can switch either setting back to <strong>Automatic</strong> at any time.</p>
 <p>Your titles, notes, premiere dates, and Wikipedia links stay exactly as you saved them.</p>
 </div>
       </details><details name="help-en-5" data-question="6.2">
-        <summary><span class="help-number">6.2</span><span>How do I install Serifolio on Android?</span></summary>
-        <div class="help-answer"><p>Open your Serifolio <strong>Library</strong> in the browser you use to save your series. Menu options may vary depending on your browser version and language.</p>
+        <summary><span class="help-number">6.2</span><span>How do I install SeriBookmark on Android?</span></summary>
+        <div class="help-answer"><p>Open your SeriBookmark <strong>Library</strong> in the browser you use to save your series. Menu options may vary depending on your browser version and language.</p>
 <p class="help-browser"><strong>Firefox</strong></p>
 <p>Tap the three-dot menu (⋮) next to the tabs button and expand <strong>More</strong> if it appears. Choose where you want the icon to appear.</p>
 <ul>
@@ -900,38 +933,38 @@
 <p class="help-browser"><strong>Chrome</strong></p>
 <p>Open the three-dot menu (⋮), tap <strong>Install and create shortcut</strong>, and choose <strong>Install</strong>. Follow the instructions on your screen.</p>
 <p class="help-browser"><strong>Other browsers</strong></p>
-<p>Look in the menu for an option such as <strong>Install app</strong> or <strong>Add to Home screen</strong>. You can also keep using Serifolio in your browser without installing it.</p>
+<p>Look in the menu for an option such as <strong>Install app</strong> or <strong>Add to Home screen</strong>. You can also keep using SeriBookmark in your browser without installing it.</p>
 </div>
       </details><details name="help-en-5" data-question="6.3">
-        <summary><span class="help-number">6.3</span><span>How do I install Serifolio on my computer?</span></summary>
-        <div class="help-answer"><p>Open your Serifolio <strong>Library</strong> in the browser and profile you use to save your series. If you see an install icon in the address bar, select it and confirm the installation.</p>
-<p>You can also install Serifolio from your browser’s menu.</p>
+        <summary><span class="help-number">6.3</span><span>How do I install SeriBookmark on my computer?</span></summary>
+        <div class="help-answer"><p>Open your SeriBookmark <strong>Library</strong> in the browser and profile you use to save your series. If you see an install icon in the address bar, select it and confirm the installation.</p>
+<p>You can also install SeriBookmark from your browser’s menu.</p>
 <ul>
 <li><strong>Google Chrome.</strong> Open the three-dot menu (⋮), select <strong>Cast, save, and share</strong>, then choose <strong>Install page as app</strong>.</li>
 <li><strong>Microsoft Edge.</strong> Open the three-dot menu (…), go to <strong>More tools</strong> → <strong>Apps</strong>, and select <strong>Install this site as an app</strong>.</li>
 </ul>
-<p>Follow your browser’s instructions. Once installed, Serifolio can open in its own window. If you prefer to use it in a browser tab, you can do so without installing it.</p>
+<p>Follow your browser’s instructions. Once installed, SeriBookmark can open in its own window. If you prefer to use it in a browser tab, you can do so without installing it.</p>
 </div>
       </details><details name="help-en-5" data-question="6.4">
         <summary><span class="help-number">6.4</span><span>Do I need an internet connection?</span></summary>
-        <div class="help-answer"><p>Yes. <strong>You need an internet connection to open or reload Serifolio</strong>, even if you’ve installed it and open it from its icon. You also need a connection to search Wikipedia and read articles.</p>
-<p>Your browser stores your series locally. If Serifolio won’t open because you’ve lost your connection, try again once you’re back online. Losing your connection alone won’t erase your library.</p>
+        <div class="help-answer"><p>Yes. <strong>You need an internet connection to open or reload SeriBookmark</strong>, even if you’ve installed it and open it from its icon. You also need a connection to search Wikipedia and read articles.</p>
+<p>Your browser stores your series locally. If SeriBookmark won’t open because you’ve lost your connection, try again once you’re back online. Losing your connection alone won’t erase your library.</p>
 </div>
       </details></div></div>
       <section class="section-card" id="acerca">
-  <h2 data-i18n="about">Acerca de Serifolio</h2>
+  <h2 data-i18n="about">Acerca de SeriBookmark</h2>
   <div class="about" lang="es">
     <p class="about-version">Versión 0.1.0</p>
-    <p>Serifolio es una aplicación personal para organizar tu biblioteca de series, recordar dónde puedes verlas y llevar un registro de tu progreso.</p>
+    <p>SeriBookmark es una aplicación personal para organizar tu biblioteca de series, recordar dónde puedes verlas y llevar un registro de tu progreso.</p>
     <p>Nace de una necesidad cotidiana, la de mantener organizada toda esa información de forma sencilla, sin depender de cuentas de usuario, suscripciones ni servicios de seguimiento externos.</p>
 
     <h3>El proyecto</h3>
-    <p>Serifolio es un proyecto personal de <a href="https://github.com/AMTBits" rel="noreferrer">AMTBits</a>, desarrollado con la colaboración de herramientas de inteligencia artificial de OpenAI, entre ellas ChatGPT y Codex.</p>
+    <p>SeriBookmark es un proyecto personal de <a href="https://github.com/AMTBits" rel="noreferrer">AMTBits</a>, desarrollado con la colaboración de herramientas de inteligencia artificial de OpenAI, entre ellas ChatGPT y Codex.</p>
     <p>La dirección del proyecto, la definición de los requisitos, las decisiones funcionales y de diseño, la revisión de los resultados y la validación final corresponden a AMTBits.</p>
     <p>La inteligencia artificial participa en el análisis de alternativas, el diseño técnico, la generación y revisión de código, la realización de pruebas y la elaboración de documentación.</p>
 
     <h3>Licencias y créditos</h3>
-    <p>El código propio de Serifolio se distribuye bajo la <a href="./LICENSE">licencia MIT</a>.</p>
+    <p>El código propio de SeriBookmark se distribuye bajo la <a href="./LICENSE">licencia MIT</a>.</p>
     <p>La interfaz y el logotipo utilizan la tipografía Inter, de The Inter Project Authors, distribuida bajo la <a href="./fonts/OFL.txt">licencia SIL Open Font License 1.1</a>.</p>
 
     <h3>Enlaces</h3>
@@ -943,16 +976,16 @@
   </div>
   <div class="about" lang="en">
     <p class="about-version">Version 0.1.0</p>
-    <p>Serifolio is a personal app for organizing your TV series library, remembering where to watch each series, and keeping track of your progress.</p>
+    <p>SeriBookmark is a personal app for organizing your TV series library, remembering where to watch each series, and keeping track of your progress.</p>
     <p>It grew out of an everyday need for a simple way to keep all that information in one place without relying on user accounts, subscriptions, or third-party tracking services.</p>
 
     <h3>The project</h3>
-    <p>Serifolio is a personal project by <a href="https://github.com/AMTBits" rel="noreferrer">AMTBits</a>, developed with the help of OpenAI’s artificial intelligence tools, including ChatGPT and Codex.</p>
+    <p>SeriBookmark is a personal project by <a href="https://github.com/AMTBits" rel="noreferrer">AMTBits</a>, developed with the help of OpenAI’s artificial intelligence tools, including ChatGPT and Codex.</p>
     <p>AMTBits directs the project, defines the requirements, decides how the app works and looks, reviews the results, and carries out the final validation.</p>
     <p>AI helps evaluate alternatives, design the software, generate and review code, run tests, and write documentation.</p>
 
     <h3>Licenses and credits</h3>
-    <p>Serifolio’s own code is distributed under the <a href="./LICENSE">MIT License</a>.</p>
+    <p>SeriBookmark’s own code is distributed under the <a href="./LICENSE">MIT License</a>.</p>
     <p>The interface and logo use Inter, a typeface by The Inter Project Authors, distributed under the <a href="./fonts/OFL.txt">SIL Open Font License 1.1</a>.</p>
 
     <h3>Links</h3>
@@ -966,26 +999,26 @@
 <section class="section-card" id="privacidad">
   <h2 data-i18n="privacy">Privacidad y datos</h2>
   <div class="privacy" lang="es">
-    <p>Serifolio está diseñado para que puedas organizar tu biblioteca de series sin necesidad de crear una cuenta y manteniendo el control sobre tu información.</p>
+    <p>SeriBookmark está diseñado para que puedas organizar tu biblioteca de series sin necesidad de crear una cuenta y manteniendo el control sobre tu información.</p>
 
     <h3>Dónde se guardan tus datos</h3>
     <p>Tu biblioteca se guarda localmente en el almacenamiento interno de tu navegador, mediante una tecnología denominada IndexedDB.</p>
     <p>Esto incluye los títulos de tus series, tu progreso, los estados de seguimiento, las plataformas, las fechas de estreno, los enlaces y las notas que introduzcas.</p>
-    <p>Cada dispositivo, navegador y perfil dispone de su propio almacenamiento. Serifolio no sincroniza automáticamente tu biblioteca entre dispositivos.</p>
-    <p>Tu preferencia de idioma también se guarda en el navegador, independientemente de tu biblioteca.</p>
+    <p>Cada dispositivo, navegador y perfil dispone de su propio almacenamiento. SeriBookmark no sincroniza automáticamente tu biblioteca entre dispositivos.</p>
+    <p>El navegador guarda tus preferencias de tema e idioma por separado de tu biblioteca.</p>
 
     <h3>Acceso a tu información</h3>
-    <p>Serifolio no envía tu biblioteca a AMTBits ni a un servidor central para almacenarla.</p>
+    <p>SeriBookmark no envía tu biblioteca a AMTBits ni a un servidor central para almacenarla.</p>
     <p>La aplicación no requiere una cuenta de usuario ni incorpora sistemas de publicidad, analítica de uso o seguimiento del comportamiento.</p>
     <p>Cualquier persona que tenga acceso a tu dispositivo y al mismo perfil del navegador podría consultar tu biblioteca.</p>
 
     <h3>Inteligencia artificial</h3>
-    <p>Serifolio se ha desarrollado con la colaboración de herramientas de inteligencia artificial, entre ellas ChatGPT y Codex.</p>
-    <p>Estas herramientas participan en el proceso de desarrollo de la aplicación. Serifolio no utiliza servicios de inteligencia artificial durante su funcionamiento ni les envía información sobre tu biblioteca, tus búsquedas o tus hábitos de visualización.</p>
+    <p>SeriBookmark se ha desarrollado con la colaboración de herramientas de inteligencia artificial, entre ellas ChatGPT y Codex.</p>
+    <p>Estas herramientas participan en el proceso de desarrollo de la aplicación. SeriBookmark no utiliza servicios de inteligencia artificial durante su funcionamiento ni les envía información sobre tu biblioteca, tus búsquedas o tus hábitos de visualización.</p>
 
     <h3>Copias de seguridad</h3>
     <p>Puedes exportar tu biblioteca a un archivo JSON para conservar una copia de seguridad o trasladarla a otro dispositivo o navegador.</p>
-    <p>El archivo contiene todas las fichas guardadas, incluidas tus notas personales. La preferencia de idioma queda fuera de las copias.</p>
+    <p>El archivo contiene todas las fichas guardadas, incluidas tus notas personales. Las preferencias de tema e idioma quedan fuera de las copias.</p>
     <p class="privacy-warning"><strong>Importante.</strong> Las copias de seguridad no están cifradas. Cualquier persona que tenga acceso al archivo podrá consultar su contenido. Guárdalas en un lugar seguro y ten en cuenta esta circunstancia antes de compartirlas.</p>
     <p>La importación y la restauración de copias se realizan localmente en tu navegador.</p>
 
@@ -998,49 +1031,49 @@
 
     <h3>Alojamiento y conexiones externas</h3>
     <h4>GitHub Pages</h4>
-    <p>La versión actual de Serifolio se aloja en GitHub Pages. Cuando abres la aplicación, tu navegador solicita los archivos necesarios para su funcionamiento.</p>
+    <p>La versión actual de SeriBookmark se aloja en GitHub Pages. Cuando abres la aplicación, tu navegador solicita los archivos necesarios para su funcionamiento.</p>
     <p>GitHub registra y conserva la dirección IP de la conexión por motivos de seguridad.</p>
 
     <h4>Wikipedia</h4>
     <p>Las búsquedas dentro de tu biblioteca se realizan localmente.</p>
-    <p>Cuando solicitas una búsqueda en Wikipedia, Serifolio envía el texto de la consulta a la edición correspondiente de Wikipedia. Este servicio también recibe la dirección IP de tu conexión.</p>
-    <p>Puedes utilizar Serifolio sin realizar búsquedas en Wikipedia.</p>
+    <p>Cuando solicitas una búsqueda en Wikipedia, SeriBookmark envía el texto de la consulta a la edición correspondiente de Wikipedia. Este servicio también recibe la dirección IP de tu conexión.</p>
+    <p>Puedes utilizar SeriBookmark sin realizar búsquedas en Wikipedia.</p>
 
     <h4>GitHub e incidencias</h4>
     <p>Cuando visitas el perfil de AMTBits, el repositorio del proyecto o el apartado de incidencias, tu navegador se conecta a GitHub.</p>
     <p>Las incidencias que publiques en el repositorio son visibles públicamente. Evita incluir información personal, capturas con datos privados o archivos de copia de seguridad que contengan información que no desees compartir.</p>
 
     <h3>Políticas de privacidad de terceros</h3>
-    <p>Puedes consultar cómo gestionan tu información los servicios externos utilizados por Serifolio.</p>
+    <p>Puedes consultar cómo gestionan tu información los servicios externos utilizados por SeriBookmark.</p>
     <ul>
       <li><a href="https://docs.github.com/es/site-policy/privacy-policies/github-general-privacy-statement" rel="noreferrer">Política de privacidad de GitHub</a></li>
       <li><a href="https://foundation.wikimedia.org/wiki/Policy:Privacy_policy/es" rel="noreferrer">Política de privacidad de Wikimedia</a></li>
     </ul>
-    <p class="privacy-updated">Última actualización el <time datetime="2026-12-19">19 de diciembre de 2026</time>.</p>
+    <p class="privacy-updated">Última actualización el <time datetime="2026-12-23">23 de diciembre de 2026</time>.</p>
   </div>
   <div class="privacy" lang="en">
-    <p>Serifolio lets you organize your TV series library without creating an account and keeps you in control of your information.</p>
+    <p>SeriBookmark lets you organize your TV series library without creating an account and keeps you in control of your information.</p>
 
     <h3>Where your data is stored</h3>
-    <p>Serifolio stores your library locally in your browser using a technology called IndexedDB.</p>
+    <p>SeriBookmark stores your library locally in your browser using a technology called IndexedDB.</p>
     <p>This includes series titles, your progress, watch and production statuses, streaming platforms, premiere dates, links, and any notes you enter.</p>
-    <p>Each device, browser, and profile has its own storage. Serifolio does not automatically sync your library across devices.</p>
-    <p>Your browser also stores your language preference separately from your library.</p>
+    <p>Each device, browser, and profile has its own storage. SeriBookmark does not automatically sync your library across devices.</p>
+    <p>Your browser stores your theme and language preferences separately from your library.</p>
 
     <h3>Access to your information</h3>
-    <p>Serifolio does not send your library to AMTBits or a central server for storage.</p>
+    <p>SeriBookmark does not send your library to AMTBits or a central server for storage.</p>
     <p>The app does not require an account or use advertising, usage analytics, or behavioral tracking.</p>
     <p>Anyone with access to your device and the same browser profile may be able to view your library.</p>
 
     <h3>Artificial intelligence</h3>
-    <p>AI tools, including ChatGPT and Codex, helped develop Serifolio.</p>
-    <p>These tools are used during development. When you use Serifolio, the app does not use AI services or send them information about your library, searches, or viewing habits.</p>
+    <p>AI tools, including ChatGPT and Codex, helped develop SeriBookmark.</p>
+    <p>These tools are used during development. When you use SeriBookmark, the app does not use AI services or send them information about your library, searches, or viewing habits.</p>
 
     <h3>Backups</h3>
     <p>You can export your library to a JSON file to keep a backup or transfer it to another device or browser.</p>
-    <p>The file contains all your saved entries, including your personal notes. Backups exclude your language preference.</p>
+    <p>The file contains all your saved entries, including your personal notes. Backups exclude your theme and language preferences.</p>
     <p class="privacy-warning"><strong>Important.</strong> Backups are not encrypted. Anyone with access to the file can read its contents. Keep your backups in a safe place and bear this in mind before sharing them.</p>
-    <p>Serifolio imports and restores backups locally in your browser.</p>
+    <p>SeriBookmark imports and restores backups locally in your browser.</p>
 
     <h3>Keeping and deleting your data</h3>
     <p>You can delete an individual series by opening its entry in your library.</p>
@@ -1051,25 +1084,25 @@
 
     <h3>Hosting and external connections</h3>
     <h4>GitHub Pages</h4>
-    <p>GitHub Pages hosts the current version of Serifolio. When you open the app, your browser requests the files it needs to run.</p>
+    <p>GitHub Pages hosts the current version of SeriBookmark. When you open the app, your browser requests the files it needs to run.</p>
     <p>GitHub logs and stores your IP address for security purposes.</p>
 
     <h4>Wikipedia</h4>
     <p>Searches within your library run locally.</p>
-    <p>When you request a Wikipedia search, Serifolio sends your query to the corresponding language edition of Wikipedia. Wikipedia also receives your IP address.</p>
-    <p>You can use Serifolio without searching Wikipedia.</p>
+    <p>When you request a Wikipedia search, SeriBookmark sends your query to the corresponding language edition of Wikipedia. Wikipedia also receives your IP address.</p>
+    <p>You can use SeriBookmark without searching Wikipedia.</p>
 
     <h4>GitHub and issue reports</h4>
     <p>Your browser connects to GitHub when you visit the AMTBits profile, the project repository, or the issue tracker.</p>
     <p>Issues you post in the repository are public. Avoid including personal information, screenshots showing private data, or backup files containing information you do not want to share.</p>
 
     <h3>Third-party privacy policies</h3>
-    <p>Learn how the external services Serifolio uses handle your information.</p>
+    <p>Learn how the external services SeriBookmark uses handle your information.</p>
     <ul>
       <li><a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" rel="noreferrer">GitHub Privacy Statement</a></li>
       <li><a href="https://foundation.wikimedia.org/wiki/Policy:Privacy_policy" rel="noreferrer">Wikimedia Foundation Privacy Policy</a></li>
     </ul>
-    <p class="privacy-updated">Last updated on <time datetime="2026-12-19">December 19, 2026</time>.</p>
+    <p class="privacy-updated">Last updated on <time datetime="2026-12-23">December 23, 2026</time>.</p>
   </div>
 </section>
 
@@ -1077,6 +1110,7 @@
     <dialog class="app-dialog filter-dialog" id="filter-dialog" aria-labelledby="filter-heading">
       <div class="filter-body">
         <h2 id="filter-heading" data-i18n="filters">Filtros</h2>
+        <fieldset><legend data-i18n="formatLabel">Formato</legend><div class="state-options" id="format-options"></div></fieldset>
         <fieldset><legend data-i18n="personal">Estado personal</legend><div class="state-options" id="personal-options"></div></fieldset>
         <fieldset><legend data-i18n="productionStatus">Estado de producción</legend><div class="state-options" id="production-options"></div></fieldset>
         <fieldset>
