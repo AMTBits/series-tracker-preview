@@ -20,9 +20,9 @@
     <link rel="apple-touch-icon" href="./seribookmark-play-192.png" />
     <title>SeriBookmark</title>
     <meta name="robots" content="noindex">
-    <script type="module" crossorigin src="./assets/index-CUvAhJS8.js"></script>
-    <link rel="modulepreload" crossorigin href="./assets/selector-BYtFznwx.js">
-    <link rel="stylesheet" crossorigin href="./assets/selector-Wpc_IiUC.css">
+    <script type="module" crossorigin src="./assets/index-BN07tnZu.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/selector-CB-pqWcq.js">
+    <link rel="stylesheet" crossorigin href="./assets/selector-nGefvhcb.css">
   </head>
   <body>
     <div class="app-window">
@@ -43,7 +43,8 @@ SeriBookmark
           <noscript><p>SeriBookmark necesita JavaScript para abrir y guardar tus series. Actívalo para este sitio y recarga la página.</p><p lang="en">SeriBookmark needs JavaScript to open and save your series. Enable it for this site and reload the page.</p></noscript>
           <p data-i18n="helpBelow">Puedes consultar la ayuda y la información sobre tus datos al pie de esta página.</p>
         </div>
-        <p class="status" id="announcement" role="status" hidden></p>
+        <p class="status" id="announcement" role="status" tabindex="-1" hidden></p>
+        <button class="btn" id="return-backups" type="button" data-i18n="backToBackups" hidden>Volver a Copias JSON</button>
         <section id="library" aria-labelledby="library-heading" hidden>
           <div class="library-layout">
             <aside class="sidebar" aria-label="Vistas de biblioteca" data-i18n-aria-label="libraryViews">
@@ -63,7 +64,11 @@ SeriBookmark
             <div class="app-main">
               <h1 id="library-heading" tabindex="-1" data-i18n="library">Biblioteca</h1>
               <div class="toolbar">
-                <input class="control" id="search" type="search" placeholder="Buscar por título, notas o plataforma" data-i18n-placeholder="query" aria-label="Buscar series" data-i18n-aria-label="search" />
+                <div class="library-search">
+                  <label for="search" data-i18n="search">Buscar series</label>
+                  <input class="control" id="search" type="search" aria-describedby="search-hint" />
+                  <span id="search-hint" data-i18n="query">Título, notas o plataforma</span>
+                </div>
                 <div class="mobile-tools" id="mobile-tools">
                   <button class="btn side-picker" id="open-filters" type="button" aria-haspopup="dialog" data-i18n="filters">Filtros</button>
                   <details id="backup-menu">
@@ -171,10 +176,10 @@ SeriBookmark
                   <legend data-i18n="lastSeen">Hasta dónde has visto (opcional)</legend>
                   <div class="form-grid">
                     <label class="field" data-i18n="season">Temporada
-                      <input class="control" name="season" type="number" min="0" step="1" />
+                      <input class="control" name="season" type="text" inputmode="numeric" maxlength="3" />
                     </label>
                     <label class="field" data-i18n="episode">Episodio
-                      <input class="control" name="episode" type="number" min="1" step="1" />
+                      <input class="control" name="episode" type="text" inputmode="numeric" maxlength="5" />
                     </label>
                   </div>
                 </fieldset>
@@ -204,6 +209,7 @@ SeriBookmark
                 </div>
                 <p id="wiki-status" role="status"></p>
                 <ul id="wiki-results"></ul>
+                <small class="wiki-source" data-i18n="wikiSource">Fuente: Wikipedia</small>
               </section>
               <div class="section-card">
                 <label class="field" data-i18n="notes">Notas
@@ -260,10 +266,11 @@ SeriBookmark
         <summary><span class="help-number">1.2</span><span>¿Cómo añado mi primera serie?</span></summary>
         <div class="help-answer"><ol>
 <li>En la biblioteca, pulsa <strong>Añadir serie</strong>.</li>
-<li>Escribe el nombre de la serie en <strong>Título</strong>. Es el único campo obligatorio.</li>
+<li>Escribe el nombre de la serie en <strong>Título</strong>. Con el título basta para guardar una ficha básica.</li>
 <li>Si es una miniserie, marca <strong>Miniserie</strong> debajo del título. En <strong>Hasta dónde has visto (opcional)</strong> puedes anotar el último episodio visto. Para las demás series también puedes indicar la temporada.</li>
 <li>Pulsa <strong>Guardar serie</strong>.</li>
 </ol>
+<p>Si añades un servicio, selecciona una plataforma. Si eliges <strong>Otro servicio</strong>, escribe su nombre. Si indicas una temporada o un rango, completa los números de temporada correspondientes.</p>
 <p>Puedes completar la ficha más adelante. Abre la serie desde la biblioteca, pulsa <strong>Editar ficha</strong> y, cuando termines, pulsa <strong>Guardar cambios</strong>.</p>
 </div>
       </details><details name="help-es-0" data-question="1.3">
@@ -388,7 +395,7 @@ SeriBookmark
         <summary><span class="help-number">3.4</span><span>¿Cómo registro hasta dónde he visto una serie?</span></summary>
         <div class="help-answer"><p>Abre la ficha y pulsa <strong>Editar ficha</strong>. En <strong>Hasta dónde has visto (opcional)</strong>, anota la temporada y el último episodio que has visto. Pulsa <strong>Guardar cambios</strong>.</p>
 <p>Si acabas de ver el episodio 8 de la segunda temporada, escribe <strong>2</strong> en <strong>Temporada</strong> y <strong>8</strong> en <strong>Episodio</strong>. En la biblioteca verás <strong>S02E08</strong>. La <strong>S</strong> indica la temporada y la <strong>E</strong>, el episodio.</p>
-<p>Puedes rellenar solo uno de los dos campos o dejar ambos vacíos. Para los especiales, usa la temporada <strong>0</strong>. Por ejemplo, <strong>S00E03</strong> corresponde al tercer especial.</p>
+<p>Puedes rellenar solo uno de los dos campos o dejar ambos vacíos. La temporada admite hasta <strong>3 dígitos</strong> (0–999) y el episodio hasta <strong>5 dígitos</strong> (1–99999). Para los especiales, usa la temporada <strong>0</strong>. Por ejemplo, <strong>S00E03</strong> corresponde al tercer especial.</p>
 <p>Si marcas <strong>Miniserie</strong>, se vacían y ocultan las temporadas del progreso y de los servicios. Se conservan el episodio y las plataformas. En la biblioteca verás <strong>Miniserie · Episodio 3</strong> o solo <strong>Miniserie</strong> si no has anotado un episodio. Para los especiales de una miniserie, usa <strong>Notas</strong>.</p>
 <p>Si desmarcas la casilla, las temporadas vuelven a aparecer vacías. Si te has equivocado al editar una ficha, pulsa <strong>Cancelar</strong> antes de guardar para conservar los datos originales.</p>
 </div>
@@ -451,15 +458,15 @@ SeriBookmark
 <td>Solo está disponible una temporada. Escribe su número o usa <strong>0</strong> para los especiales.</td>
 </tr>
 <tr>
-<td><strong>Varias temporadas seguidas</strong></td>
-<td>Indica la primera en <strong>Desde la temporada</strong> y la última en <strong>Hasta la temporada</strong>.</td>
+<td><strong>Rango de temporadas</strong></td>
+<td>Indica la primera en <strong>Desde la temporada</strong> y la última en <strong>Hasta la temporada</strong>. Cada campo admite hasta 3 dígitos (0–999).</td>
 </tr>
 <tr>
 <td><strong>Todas las temporadas</strong></td>
 <td>Puedes ver la serie completa en esa plataforma.</td>
 </tr>
 </tbody></table>
-<p>Imagina que las temporadas 1 a 3 están en Netflix y la 4 en Disney+. Para Netflix, elige <strong>Varias temporadas seguidas</strong> e indica del <strong>1</strong> al <strong>3</strong>. Para Disney+, elige <strong>Una temporada</strong> y escribe <strong>4</strong>.</p>
+<p>Imagina que las temporadas 1 a 3 están en Netflix y la 4 en Disney+. Para Netflix, elige <strong>Rango de temporadas</strong> e indica del <strong>1</strong> al <strong>3</strong>. Para Disney+, elige <strong>Una temporada</strong> y escribe <strong>4</strong>.</p>
 <p>Si una plataforma ofrece las temporadas 1 y 3, pero falta la 2, añade esa misma plataforma dos veces y registra una temporada en cada entrada.</p>
 </div>
       </details><details name="help-es-3" data-question="4.4">
@@ -613,10 +620,11 @@ SeriBookmark
         <summary><span class="help-number">1.2</span><span>How do I add my first series?</span></summary>
         <div class="help-answer"><ol>
 <li>In your library, select <strong>Add series</strong>.</li>
-<li>Enter the name of the series in <strong>Title (required)</strong>. This is the only field you need to fill in.</li>
+<li>Enter the name of the series in <strong>Title (required)</strong>. A title is enough to save a basic entry.</li>
 <li>If it’s a miniseries, check <strong>Miniseries</strong> below the title. Under <strong>Last watched (optional)</strong>, you can enter the last episode you watched. For other series, you can also enter the season.</li>
 <li>Select <strong>Save series</strong>.</li>
 </ol>
+<p>If you add a service, select a platform. If you choose <strong>Other service</strong>, enter its name. If you specify a season or a range, fill in the corresponding season numbers.</p>
 <p>You can add more details later. Open the series in your library, select <strong>Edit series</strong>, and choose <strong>Save changes</strong> when you’re done.</p>
 </div>
       </details><details name="help-en-0" data-question="1.3">
@@ -741,7 +749,7 @@ SeriBookmark
         <summary><span class="help-number">3.4</span><span>How do I record where I left off?</span></summary>
         <div class="help-answer"><p>Open the series and select <strong>Edit series</strong>. Under <strong>Last watched (optional)</strong>, enter the season and the last episode you watched. Select <strong>Save changes</strong>.</p>
 <p>If you’ve just watched episode 8 of the second season, enter <strong>2</strong> in <strong>Season</strong> and <strong>8</strong> in <strong>Episode</strong>. Your library will show <strong>S02E08</strong>. The <strong>S</strong> stands for season and the <strong>E</strong> stands for episode.</p>
-<p>You can fill in just one field or leave both blank. Use season <strong>0</strong> for specials. For example, <strong>S00E03</strong> is the third special.</p>
+<p>You can fill in just one field or leave both blank. Enter up to <strong>3 digits</strong> for the season (0–999) and <strong>5 digits</strong> for the episode (1–99999). Use season <strong>0</strong> for specials. For example, <strong>S00E03</strong> is the third special.</p>
 <p>Checking <strong>Miniseries</strong> clears and hides the season fields in your progress and services. Your episode and platforms stay the same. The library shows <strong>Miniseries · Episode 3</strong> or just <strong>Miniseries</strong> if you haven’t entered an episode. Use <strong>Notes</strong> for miniseries specials.</p>
 <p>If you uncheck the box, the season fields reappear blank. If you made a mistake while editing, select <strong>Cancel</strong> before saving to keep the original details.</p>
 </div>
@@ -804,15 +812,15 @@ SeriBookmark
 <td>Only one season is available. Enter its number or use <strong>0</strong> for specials.</td>
 </tr>
 <tr>
-<td><strong>Consecutive seasons</strong></td>
-<td>Enter the first and last season numbers in <strong>First season</strong> and <strong>Last season</strong>.</td>
+<td><strong>Season range</strong></td>
+<td>Enter the first and last season numbers in <strong>First season</strong> and <strong>Last season</strong>. Each field accepts up to 3 digits (0–999).</td>
 </tr>
 <tr>
 <td><strong>All seasons</strong></td>
 <td>You can watch the entire series on this platform.</td>
 </tr>
 </tbody></table>
-<p>Suppose seasons 1 through 3 are on Netflix and season 4 is on Disney+. For Netflix, choose <strong>Consecutive seasons</strong> and enter <strong>1</strong> and <strong>3</strong>. For Disney+, choose <strong>One season</strong> and enter <strong>4</strong>.</p>
+<p>Suppose seasons 1 through 3 are on Netflix and season 4 is on Disney+. For Netflix, choose <strong>Season range</strong> and enter <strong>1</strong> and <strong>3</strong>. For Disney+, choose <strong>One season</strong> and enter <strong>4</strong>.</p>
 <p>If a platform offers seasons 1 and 3 but skips season 2, add the same platform twice and enter one season for each entry.</p>
 </div>
       </details><details name="help-en-3" data-question="4.4">
@@ -954,48 +962,90 @@ SeriBookmark
       <section class="section-card" id="acerca">
   <h2 data-i18n="about">Acerca de SeriBookmark</h2>
   <div class="about" lang="es">
-    <p class="about-version">Versión 0.1.0</p>
+    <p class="about-version">Versión 0.2.0</p>
     <p>SeriBookmark es una aplicación personal para organizar tu biblioteca de series, recordar dónde puedes verlas y llevar un registro de tu progreso.</p>
     <p>Nace de una necesidad cotidiana, la de mantener organizada toda esa información de forma sencilla, sin depender de cuentas de usuario, suscripciones ni servicios de seguimiento externos.</p>
 
     <h3>El proyecto</h3>
-    <p>SeriBookmark es un proyecto personal de <a href="https://github.com/AMTBits" rel="noreferrer">AMTBits</a>, desarrollado con la colaboración de herramientas de inteligencia artificial de OpenAI, entre ellas ChatGPT y Codex.</p>
+    <p>SeriBookmark es un proyecto personal de AMTBits, desarrollado con la colaboración de herramientas de inteligencia artificial de OpenAI, entre ellas ChatGPT y Codex.</p>
     <p>La dirección del proyecto, la definición de los requisitos, las decisiones funcionales y de diseño, la revisión de los resultados y la validación final corresponden a AMTBits.</p>
     <p>La inteligencia artificial participa en el análisis de alternativas, el diseño técnico, la generación y revisión de código, la realización de pruebas y la elaboración de documentación.</p>
 
     <h3>Licencias y créditos</h3>
-    <p>El código propio de SeriBookmark se distribuye bajo la <a href="./LICENSE">licencia MIT</a>.</p>
+    <p>El código propio de SeriBookmark se distribuye bajo la <a href="./LICENSE">Mozilla Public License 2.0</a>. Consulta el <a href="https://github.com/AMTBits/SeriBookmark/tree/v0.2.0" rel="noreferrer">código fuente de la versión 0.2.0 en GitHub</a>.</p>
+    <p>La documentación pública, la ayuda y los textos de AMTBits en «Acerca de», «Privacidad y datos» y la política de identidad visual se comparten bajo <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" rel="noreferrer">CC BY-SA 4.0</a>. El nombre, el logotipo y los iconos tienen su propia <a href="./informacion.html#identidad" data-branding>política de identidad visual</a>.</p>
+    <p>Consulta los <a href="./THIRD_PARTY_NOTICES.txt">avisos y licencias de terceros</a> de Vite y Rolldown.</p>
     <p>La interfaz y el logotipo utilizan la tipografía Inter, de The Inter Project Authors, distribuida bajo la <a href="./fonts/OFL.txt">licencia SIL Open Font License 1.1</a>.</p>
-
-    <h3>Enlaces</h3>
-    <ul>
-      <li><a href="https://github.com/AMTBits" rel="noreferrer">Perfil de AMTBits en GitHub</a></li>
-      <li><a href="https://github.com/AMTBits/series-tracker-preview" rel="noreferrer">Repositorio de la vista previa</a></li>
-      <li><a href="https://github.com/AMTBits/series-tracker-preview/issues" rel="noreferrer">Comunicar una incidencia</a></li>
-    </ul>
+    <p>Los textos de Wikipedia que aparecen en los resultados son obra de sus colaboradores y se ofrecen, en general, bajo <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" rel="noreferrer">CC BY-SA 4.0</a>. Abre el artículo con ↗ para consultar su historial de autores y sus condiciones. Los fragmentos se muestran sin formato y se recortan a un máximo de 220 caracteres. Algunas descripciones proceden de Wikidata (<a href="https://creativecommons.org/publicdomain/zero/1.0/deed.es" rel="noreferrer">CC0</a>).</p>
+    <p>Wikipedia® es una marca registrada de Wikimedia Foundation, Inc. SeriBookmark es un proyecto independiente y no está afiliado, patrocinado ni respaldado por dicha fundación.</p>
   </div>
   <div class="about" lang="en">
-    <p class="about-version">Version 0.1.0</p>
+    <p class="about-version">Version 0.2.0</p>
     <p>SeriBookmark is a personal app for organizing your TV series library, remembering where to watch each series, and keeping track of your progress.</p>
     <p>It grew out of an everyday need for a simple way to keep all that information in one place without relying on user accounts, subscriptions, or third-party tracking services.</p>
 
     <h3>The project</h3>
-    <p>SeriBookmark is a personal project by <a href="https://github.com/AMTBits" rel="noreferrer">AMTBits</a>, developed with the help of OpenAI’s artificial intelligence tools, including ChatGPT and Codex.</p>
+    <p>SeriBookmark is a personal project by AMTBits, developed with the help of OpenAI’s artificial intelligence tools, including ChatGPT and Codex.</p>
     <p>AMTBits directs the project, defines the requirements, decides how the app works and looks, reviews the results, and carries out the final validation.</p>
     <p>AI helps evaluate alternatives, design the software, generate and review code, run tests, and write documentation.</p>
 
     <h3>Licenses and credits</h3>
-    <p>SeriBookmark’s own code is distributed under the <a href="./LICENSE">MIT License</a>.</p>
+    <p>SeriBookmark’s own code is distributed under the <a href="./LICENSE">Mozilla Public License 2.0</a>. View the <a href="https://github.com/AMTBits/SeriBookmark/tree/v0.2.0" rel="noreferrer">source code for version 0.2.0 on GitHub</a>.</p>
+    <p>AMTBits shares its public documentation, help, and the text of About, Privacy and data, and the visual identity policy under <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noreferrer">CC BY-SA 4.0</a>. The name, logo and icons have a separate <a href="./informacion.html#identidad" data-branding>visual identity policy</a>.</p>
+    <p>See the <a href="./THIRD_PARTY_NOTICES.txt">third-party notices and licenses</a> for Vite and Rolldown.</p>
     <p>The interface and logo use Inter, a typeface by The Inter Project Authors, distributed under the <a href="./fonts/OFL.txt">SIL Open Font License 1.1</a>.</p>
-
-    <h3>Links</h3>
-    <ul>
-      <li><a href="https://github.com/AMTBits" rel="noreferrer">AMTBits on GitHub</a></li>
-      <li><a href="https://github.com/AMTBits/series-tracker-preview" rel="noreferrer">Preview repository</a></li>
-      <li><a href="https://github.com/AMTBits/series-tracker-preview/issues" rel="noreferrer">Report an issue</a></li>
-    </ul>
+    <p>Wikipedia text in search results is written by Wikipedia contributors and generally available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noreferrer">CC BY-SA 4.0</a>. Open the article using ↗ to view its page history, contributors and terms. Article excerpts are displayed as plain text and shortened to at most 220 characters. Some descriptions come from Wikidata (<a href="https://creativecommons.org/publicdomain/zero/1.0/" rel="noreferrer">CC0</a>).</p>
+    <p>Wikipedia® is a registered trademark of the Wikimedia Foundation, Inc. SeriBookmark is an independent project and is not affiliated with, sponsored by or endorsed by the Wikimedia Foundation.</p>
   </div>
 </section>
+<section class="section-card" id="identidad">
+  <h2 data-i18n="branding">Política de identidad visual</h2>
+  <div class="about branding" lang="es"><p>AMTBits utiliza el nombre SeriBookmark, el marcapáginas con el símbolo de
+reproducción y los iconos de instalación para identificar la aplicación
+oficial. Esta política cubre el nombre, el diseño de public/seribookmark.svg
+y los iconos public/seribookmark-play-*.png, también cuando se incorporan
+a la aplicación.</p>
+<p><strong>Usos permitidos.</strong> Puedes identificar y enlazar el proyecto, escribir
+reseñas o tutoriales, mostrar capturas y reproducir los iconos para hablar
+de SeriBookmark. Puedes conservar la identidad al ejecutar, probar o
+redistribuir una copia oficial sin cambios, siempre que identifiques su
+procedencia y no sugieras que AMTBits gestiona tu distribución.</p>
+<p><strong>Versiones independientes.</strong> Si publicas una variante como producto
+propio, elige otro nombre y sustituye el logotipo y los iconos, incluidos
+los de instalación. Puedes indicar que se basa en SeriBookmark y reconocer
+la autoría de AMTBits. Conserva los avisos de licencia aplicables.
+No presentes tu versión como oficial ni atribuyas a AMTBits una aprobación,
+afiliación o colaboración que no haya autorizado.</p>
+<p><strong>Alcance.</strong> AMTBits se reserva los derechos que le correspondan sobre
+estos elementos. Las licencias del código y de la documentación no incluyen
+un permiso general para usarlos como identidad de otro producto. Esta
+política no impone condiciones adicionales al código bajo MPL 2.0 ni a los
+textos bajo CC BY-SA 4.0. Respeta los usos permitidos por ley, los permisos
+ya concedidos y las licencias de terceros, incluida la de Inter.</p>
+<p>El texto de esta política es de AMTBits y se comparte bajo <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es">CC BY-SA 4.0</a>. Esta licencia no cubre el nombre, el logotipo ni los iconos.</p></div><div class="about branding" lang="en"><p>AMTBits uses the SeriBookmark name, the bookmark with the play symbol and
+the installation icons to identify the official application. This policy
+covers the name, the design in public/seribookmark.svg and the icons in
+public/seribookmark-play-*.png, including when embedded in the app.</p>
+<p><strong>Permitted uses.</strong> You may identify and link to the project, write
+reviews or tutorials, show screenshots and reproduce icons when discussing
+SeriBookmark. You may retain the branding when running, testing or
+redistributing an unchanged official copy, provided you identify its origin
+and do not imply that AMTBits operates your distribution.</p>
+<p><strong>Independent versions.</strong> If you publish a variant as your own product,
+choose a different name and replace the logo and icons, including
+installation icons. You may state that your version is based on
+SeriBookmark and credit AMTBits. Keep all applicable license notices.
+Do not present your version as official or imply endorsement, affiliation
+or collaboration without authorization from AMTBits.</p>
+<p><strong>Scope.</strong> AMTBits reserves the rights it holds in these elements. The
+code and documentation licenses do not grant general permission to use them
+as the identity of another product. This policy adds no conditions to code
+under MPL 2.0 or text under CC BY-SA 4.0. It preserves uses permitted by
+law, existing permissions and third-party licenses, including Inter’s.</p>
+<p>AMTBits shares the text of this policy under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. This license does not cover the name, logo or icons.</p></div>
+  <a href="#acerca" data-i18n="backAbout">Volver a Acerca de</a>
+</section>
+
 <section class="section-card" id="privacidad">
   <h2 data-i18n="privacy">Privacidad y datos</h2>
   <div class="privacy" lang="es">
@@ -1036,7 +1086,9 @@ SeriBookmark
 
     <h4>Wikipedia</h4>
     <p>Las búsquedas dentro de tu biblioteca se realizan localmente.</p>
+    <p>Al volver a la biblioteca, el navegador puede recuperar la búsqueda y los filtros anteriores. Algunos navegadores pueden conservarlos entre sesiones.</p>
     <p>Cuando solicitas una búsqueda en Wikipedia, SeriBookmark envía el texto de la consulta a la edición correspondiente de Wikipedia. Este servicio también recibe la dirección IP de tu conexión.</p>
+    <p>Al abrir un artículo, visitas directamente Wikipedia, donde se aplica su política de privacidad.</p>
     <p>Puedes utilizar SeriBookmark sin realizar búsquedas en Wikipedia.</p>
 
     <h4>GitHub e incidencias</h4>
@@ -1089,7 +1141,9 @@ SeriBookmark
 
     <h4>Wikipedia</h4>
     <p>Searches within your library run locally.</p>
+    <p>When you return to your library, your browser may restore your previous search and filters. Some browsers may keep them between sessions.</p>
     <p>When you request a Wikipedia search, SeriBookmark sends your query to the corresponding language edition of Wikipedia. Wikipedia also receives your IP address.</p>
+    <p>Opening an article takes you directly to Wikipedia, where its privacy policy applies.</p>
     <p>You can use SeriBookmark without searching Wikipedia.</p>
 
     <h4>GitHub and issue reports</h4>
@@ -1117,6 +1171,7 @@ SeriBookmark
           <legend data-i18n="where">Dónde la puedo ver</legend>
           <label class="field" data-i18n="findPlatform">Buscar plataforma<input type="search" class="control" id="platform-search" /></label>
           <div class="platform-options" id="platform-options"></div>
+          <p id="platform-message" role="status"></p>
           <p id="platform-count" role="status"></p>
         </fieldset>
       </div>
@@ -1162,7 +1217,7 @@ SeriBookmark
     </dialog>
     <template id="service-row-template">
       <fieldset class="service-row">
-        <legend data-i18n="streaming">Servicio de streaming</legend>
+        <legend></legend>
         <div class="form-grid">
           <label class="field" data-i18n="platform">Plataforma
             <select class="control" name="provider" required></select>
@@ -1180,19 +1235,19 @@ SeriBookmark
             <select class="control" name="seasonMode">
               <option value="unknown" data-i18n="unspecified">Sin especificar</option>
               <option value="single" data-i18n="single">Una temporada</option>
-              <option value="range" data-i18n="range">Varias temporadas seguidas</option>
+              <option value="range" data-i18n="range">Rango de temporadas</option>
               <option value="all" data-i18n="allSeasons">Todas las temporadas</option>
             </select>
           </label>
           <label class="field" hidden><span data-i18n="season">Temporada</span>
-            <input class="control" name="seasonFrom" type="number" min="0" step="1" disabled required />
+            <input class="control" name="seasonFrom" type="text" inputmode="numeric" maxlength="3" disabled required />
           </label>
           <label class="field" hidden data-i18n="toSeason">Hasta la temporada
-            <input class="control" name="seasonTo" type="number" min="0" step="1" disabled required />
+            <input class="control" name="seasonTo" type="text" inputmode="numeric" maxlength="3" disabled required />
           </label>
         </div>
         <div class="form-actions">
-          <button class="btn danger" data-remove-service type="button" data-i18n="removeService">Quitar servicio</button>
+          <button class="btn danger" data-remove-service type="button"></button>
         </div>
       </fieldset>
     </template>
